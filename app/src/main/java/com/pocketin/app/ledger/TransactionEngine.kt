@@ -1,0 +1,72 @@
+package com.pocketin.app.ledger
+
+import java.math.BigInteger
+import java.text.Normalizer
+import java.time.*
+
+data class CashFlow(val income: Long, val expense: Long) {
+    val net: Long get() = Math.subtractExact(income, expense)
+}
+data class Projection(val balances: Map<Long, Long>, val total: Long, val months: Map<YearMonth, CashFlow>)
+
+class TransactionEngine(private val clock: Clock) {
+    fun now(zone: ZoneId): EventTime {
+        val current = clock.instant().atZone(zone)
+        return time(current.toLocalDateTime(), zone, current.offset)
+    }
+
+    fun time(local: LocalDateTime, zone: ZoneId, previous: ZoneOffset? = null): EventTime {
+        val minute = local.withSecond(0).withNano(0)
+        val offsets = zone.rules.getValidOffsets(minute)
+        require(offsets.isNotEmpty()) { "Jam tidak tersedia di zona ini" }
+        val offset = previous?.takeIf { it in offsets } ?: offsets.first()
+        return EventTime(minute.toLocalDate().toString(), minute.hour * 60 + minute.minute,
+            zone.id, offset.totalSeconds, minute.toEpochSecond(offset) / 60)
+    }
+
+    fun inclusion(event: EventTime, reference: Long, choice: Inclusion?): Inclusion {
+        require(event.epochMinute <= Math.floorDiv(clock.instant().epochSecond, 60L)) { "Waktu di masa depan" }
+        if (event.epochMinute > reference) return Inclusion.AFTER_REFERENCE
+        return requireNotNull(choice?.takeUnless { it == Inclusion.AFTER_REFERENCE }) { "Pilih inklusi saldo awal" }
+    }
+
+    fun retainedChoice(oldAccount: Long, newAccount: Long, oldMinute: Long, newMinute: Long,
+        reference: Long, choice: Inclusion?): Inclusion? = choice?.takeIf {
+        oldAccount == newAccount && oldMinute <= reference && newMinute <= reference
+    }
+
+    fun amount(raw: String, opening: Boolean = false): Long {
+        require(raw.isNotEmpty() && raw.all { it in '0'..'9' }) { "Masukkan rupiah utuh" }
+        val digits = raw.trimStart('0')
+        require(digits.length <= 12 && (opening || digits.isNotEmpty())) { "Nominal di luar batas" }
+        return digits.ifEmpty { "0" }.toLong()
+    }
+
+    fun label(raw: String, limit: Int, required: Boolean): String = raw.trim().also {
+        require((!required || it.isNotEmpty()) && it.codePointCount(0, it.length) <= limit)
+    }
+
+    fun project(accounts: List<Account>, entries: List<Entry>): Projection {
+        val balances = accounts.associate { it.id to it.opening.toBigInteger() }.toMutableMap()
+        val months = mutableMapOf<YearMonth, MutableMap<Direction, BigInteger>>()
+        for (entry in entries) {
+            val amount = entry.amount.toBigInteger()
+            val month = YearMonth.from(LocalDate.parse(entry.time.localDate))
+            val sums = months.getOrPut(month) { mutableMapOf() }
+            sums[entry.direction] = sums.getOrDefault(entry.direction, BigInteger.ZERO) + amount
+            if (entry.inclusion != Inclusion.INCLUDED) {
+                val delta = if (entry.direction == Direction.INCOME) amount else -amount
+                balances[entry.accountId] = balances.getValue(entry.accountId) + delta
+            }
+        }
+        return Projection(balances.mapValues { it.value.longValueExact() },
+            balances.values.fold(BigInteger.ZERO, BigInteger::add).longValueExact(),
+            months.mapValues { (_, sums) -> CashFlow(sums.getOrDefault(Direction.INCOME, BigInteger.ZERO).longValueExact(),
+                sums.getOrDefault(Direction.EXPENSE, BigInteger.ZERO).longValueExact()) })
+    }
+}
+
+internal fun nameKey(raw: String): String {
+    val normalized = Normalizer.normalize(raw.trim(), Normalizer.Form.NFC)
+    return Normalizer.normalize(android.icu.lang.UCharacter.foldCase(normalized, true), Normalizer.Form.NFC)
+}
