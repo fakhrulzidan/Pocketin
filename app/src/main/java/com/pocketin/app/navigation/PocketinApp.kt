@@ -31,14 +31,14 @@ import com.pocketin.app.feature.settings.SettingsScreen
 import com.pocketin.app.ledger.Theme
 import com.pocketin.app.presentation.FinanceViewModel
 import com.pocketin.app.presentation.Panel
-import com.pocketin.app.ui.components.Glyph
+import com.pocketin.app.core.designsystem.icon.Glyph
 import com.pocketin.app.feature.settings.SettingsViewModel
-import com.pocketin.app.ui.theme.PocketinTheme
+import com.pocketin.app.core.designsystem.theme.PocketinTheme
 import kotlinx.coroutines.delay
 import androidx.compose.ui.unit.LayoutDirection
 
 @Composable
-internal fun FinanceApp(model: FinanceViewModel, settings: SettingsViewModel) {
+internal fun PocketinApp(model: FinanceViewModel, settings: SettingsViewModel) {
     val data by model.snapshot.collectAsState()
     val prefs by model.preferences.collectAsState(initial = null)
     val dark = when (prefs?.theme) {
@@ -238,7 +238,7 @@ internal fun FinanceApp(model: FinanceViewModel, settings: SettingsViewModel) {
                 // Floating Navbar overlay hanya tampil di tab utama
                 if (!isSubPage) {
                     Box(modifier = Modifier.align(Alignment.BottomCenter)) {
-                        FloatingFinanceNavBar(
+                        BottomNavBar(
                             selectedTab = tab,
                             dark = dark,
                             onSelectTab = ::select,
@@ -248,6 +248,6 @@ internal fun FinanceApp(model: FinanceViewModel, settings: SettingsViewModel) {
                 }
             }
         }
-        key(model.panel?.javaClass) { FinancePanel(model, ledger, money) }
+        key(model.panel?.javaClass) { SheetHost(model, ledger, money) }
     }
 }

@@ -1,4 +1,4 @@
-package com.pocketin.app.feature.home
+package com.pocketin.app.feature.home.component
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.sp
 import com.pocketin.app.R
 import com.pocketin.app.ledger.AccountKind
 import com.pocketin.app.ledger.LedgerSnapshot
-import com.pocketin.app.ui.components.Glyph
+import com.pocketin.app.core.designsystem.icon.Glyph
 
 @Composable
 internal fun HeroBalanceAndAccounts(

@@ -1,4 +1,4 @@
-package com.pocketin.app.ui.components
+package com.pocketin.app.core.ui.format
 
 import com.pocketin.app.ledger.*
 import java.time.LocalTime

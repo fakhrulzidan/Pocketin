@@ -1,4 +1,4 @@
-package com.pocketin.app.feature.home
+package com.pocketin.app.feature.home.component
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas

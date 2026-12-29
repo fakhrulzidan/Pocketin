@@ -1,4 +1,4 @@
-package com.pocketin.app.feature.home
+package com.pocketin.app.feature.home.component
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
@@ -15,7 +15,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pocketin.app.R
-import com.pocketin.app.ui.components.Glyph
+import com.pocketin.app.core.designsystem.icon.Glyph
 
 @Composable
 internal fun CashFlowTile(

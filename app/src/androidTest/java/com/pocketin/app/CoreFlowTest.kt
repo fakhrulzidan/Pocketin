@@ -20,7 +20,7 @@ import org.junit.Test
 
 class CoreFlowTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
-    private val repo get() = (ui.activity.application as FinanceApplication).ledger
+    private val repo get() = (ui.activity.application as PocketinApplication).ledger
     private fun data() = runBlocking { repo.snapshot() }
     private fun click(label: String) {
         if (label in setOf("Beranda", "Rekening", "Riwayat")) ui.onNodeWithTag("tab-" + label).performClick()
@@ -157,7 +157,7 @@ class CoreFlowTest {
     private fun interruptSave(phase: String) {
         verifyTotal("Rp350.000")
         val before = phase == "interruptBefore"
-        val app = ui.activity.application as FinanceApplication
+        val app = ui.activity.application as PocketinApplication
         val snapshot = data()
         val model = androidx.lifecycle.ViewModelProvider(ui.activity)[FinanceViewModel::class.java]
         ui.runOnIdle {

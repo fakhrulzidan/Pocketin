@@ -9,8 +9,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.pocketin.app.ledger.LedgerSnapshot
 import java.time.YearMonth
-import com.pocketin.app.ui.components.Entries
-import com.pocketin.app.ui.components.Period
+import com.pocketin.app.core.ui.component.Entries
+import com.pocketin.app.core.designsystem.component.Period
 
 @Composable
 internal fun HistoryScreen(

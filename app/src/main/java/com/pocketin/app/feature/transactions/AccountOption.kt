@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.sp
 import com.pocketin.app.R
 import com.pocketin.app.ledger.Account
 import com.pocketin.app.ledger.AccountKind
-import com.pocketin.app.ui.components.Glyph
+import com.pocketin.app.core.designsystem.icon.Glyph
 
 @Composable
 internal fun AccountOption(account: Account, isSelected: Boolean, contentColor: Color, balance: Long, money: (Long) -> String) {

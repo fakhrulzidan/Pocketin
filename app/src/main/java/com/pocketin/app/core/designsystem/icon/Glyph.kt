@@ -1,4 +1,4 @@
-package com.pocketin.app.ui.components
+package com.pocketin.app.core.designsystem.icon
 
 import androidx.compose.runtime.Composable
 import androidx.compose.material3.*

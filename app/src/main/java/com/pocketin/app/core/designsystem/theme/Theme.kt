@@ -1,4 +1,4 @@
-package com.pocketin.app.ui.theme
+package com.pocketin.app.core.designsystem.theme
 
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable

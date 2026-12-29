@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.compose.*
 import com.pocketin.app.R
-import com.pocketin.app.ui.components.Glyph
+import com.pocketin.app.core.designsystem.icon.Glyph
 
 internal val tabs = mapOf(
     "Beranda" to R.drawable.saku_house,
@@ -39,7 +39,7 @@ internal val tabs = mapOf(
 )
 
 @Composable
-internal fun FloatingFinanceNavBar(
+internal fun BottomNavBar(
     selectedTab: String,
     dark: Boolean,
     onSelectTab: (String) -> Unit,

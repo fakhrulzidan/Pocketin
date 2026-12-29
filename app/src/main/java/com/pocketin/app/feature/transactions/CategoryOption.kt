@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pocketin.app.R
 import com.pocketin.app.ledger.Category
-import com.pocketin.app.ui.components.Glyph
+import com.pocketin.app.core.designsystem.icon.Glyph
 
 @Composable
 internal fun CategoryOption(category: Category, isSelected: Boolean, contentColor: Color) {

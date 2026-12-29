@@ -26,7 +26,7 @@ import com.pocketin.app.feature.accounts.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun FinancePanel(
+internal fun SheetHost(
     model: FinanceViewModel,
     ledger: LedgerSnapshot,
     money: (Long) -> String
