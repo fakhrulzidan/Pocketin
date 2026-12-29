@@ -1,5 +1,7 @@
 package com.pocketin.app.ledger
 
+import com.pocketin.app.core.domain.ledger.TransactionEngine
+
 import com.pocketin.app.core.data.local.LedgerDatabase
 import com.pocketin.app.core.data.repository.RoomLedgerRepository
 import com.pocketin.app.core.domain.model.AccountKind
@@ -42,7 +44,7 @@ class LedgerRepositoryTest {
             try {
                 repo.saveEntry(action, null, input)
                 fail("Commit seharusnya gagal")
-            } catch (expected: android.database.sqlite.SQLiteConstraintException) {
+            } catch (expected: com.pocketin.app.core.domain.repository.LedgerConstraintException) {
                 assertNull(repo.result(action))
                 assertEquals(before, repo.snapshot())
             }
