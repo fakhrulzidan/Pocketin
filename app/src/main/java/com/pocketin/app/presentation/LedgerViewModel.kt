@@ -19,7 +19,6 @@ data class LedgerUiState(val snapshot: LedgerSnapshot? = null, val readError: Bo
 class LedgerViewModel(
     private val repository: LedgerRepository,
     val preferences: Flow<UserPreferences>,
-    scope: CoroutineScope? = null,
 ) : ViewModel() {
     private val state = MutableStateFlow(LedgerUiState())
     val uiState = state.asStateFlow()
@@ -40,7 +39,7 @@ class LedgerViewModel(
     fun refresh() {
         if (observer?.isActive == true) return
         state.value = state.value.copy(readError = false)
-        observer = workScope.launch {
+        observer = viewModelScope.launch {
             repository.observeSnapshot()
                 .catch { failure ->
                     if (failure !is Exception) throw failure

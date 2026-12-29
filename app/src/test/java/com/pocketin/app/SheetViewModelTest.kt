@@ -6,7 +6,12 @@ import com.pocketin.app.core.domain.repository.AccountRepository
 import com.pocketin.app.core.domain.repository.CategoryRepository
 import com.pocketin.app.core.domain.repository.LedgerRepository
 import com.pocketin.app.core.ui.state.UiText
-import com.pocketin.app.presentation.*
+import com.pocketin.app.navigation.Panel
+import com.pocketin.app.navigation.SheetViewModel
+import com.pocketin.app.feature.accounts.AccountDraft
+import com.pocketin.app.feature.transactions.TransactionFormViewModel
+import com.pocketin.app.feature.transactions.TransactionDetailViewModel
+import com.pocketin.app.feature.transactions.TransactionDraft
 import androidx.lifecycle.SavedStateHandle
 import com.pocketin.app.feature.accounts.AccountFormViewModel
 import java.time.*
@@ -23,7 +28,7 @@ class SheetViewModelTest {
 
         model.save()
         model.save()
-        model.change(draft.copy(name = "Lain"))
+        model.change(Panel.AccountForm(draft.draft.copy(name = "Lain")))
         model.close()
 
         assertTrue(state.busy)
@@ -46,7 +51,7 @@ class SheetViewModelTest {
         repo.lookup = { pending.await() }
         model.save()
         model.save()
-        model.change(draft.copy(name = "Lain"))
+        model.change(Panel.AccountForm(draft.draft.copy(name = "Lain")))
         model.close()
         assertTrue(state.busy)
         assertEquals(draft, state.panel)
@@ -109,13 +114,80 @@ class SheetViewModelTest {
         assertFalse(restored.uiState.value.uncertain)
     }
 
+    @Test fun interruptedTransactionRestoresDraftAndChecksOriginalAction() = Fixture().run {
+        val handle = SavedStateHandle()
+        val engine = TransactionEngine(Clock.systemUTC())
+        val form = TransactionFormViewModel(handle, repo, repo, repo, engine, scope)
+        val draft = TransactionDraft(null, 1, 2, Direction.EXPENSE, "100", "",
+            LocalDateTime.of(2026, 12, 25, 10, 0), ZoneOffset.UTC, Inclusion.NOT_INCLUDED)
+        form.open(draft)
+        form.change(draft.copy(note = "Belanja"))
+        val pending = CompletableDeferred<Long>()
+        repo.write = { pending.await() }
+        form.save { _, _, _ -> fail("Original write is suspended") }
+        assertTrue(form.uiState.value.busy)
+
+        val persisted = handle.keys().associateWith { handle.get<Any>(it) }
+        val bytes = java.io.ByteArrayOutputStream()
+        java.io.ObjectOutputStream(bytes).use { it.writeObject(persisted) }
+        @Suppress("UNCHECKED_CAST")
+        val restoredData = java.io.ObjectInputStream(bytes.toByteArray().inputStream()).use {
+            it.readObject() as Map<String, Any?>
+        }
+        val restored = TransactionFormViewModel(SavedStateHandle(restoredData), repo, repo, repo, engine, scope)
+        assertEquals(draft.copy(note = "Belanja"), restored.uiState.value.draft)
+        assertFalse(restored.uiState.value.busy)
+        assertTrue(restored.uiState.value.uncertain)
+        val action = repo.writes.single()
+        repo.lookup = { Operation(it.toString(), "createEntry", 42) }
+        var completedId: Long? = null
+        restored.save { _, id, _ -> completedId = id }
+        assertEquals(42L, completedId)
+        assertEquals(listOf(action), repo.lookups)
+        assertEquals(listOf(action), repo.writes)
+        assertNull(restored.uiState.value.draft)
+    }
+
+    @Test fun transactionDetailDoesNotRepeatDeleteAfterRecovery() = Fixture().run {
+        model.open(Panel.Detail(42))
+        repo.write = { error("delete outcome unknown") }
+        model.save()
+        assertTrue(state.uncertain)
+        val action = repo.writes.single()
+        repo.lookup = { Operation(it.toString(), "deleteEntry", 42) }
+        model.save()
+        assertEquals(listOf(action), repo.writes)
+        assertEquals(listOf(action), repo.lookups)
+        assertNull(state.panel)
+        assertEquals(UiText.Resource(R.string.entry_deleted), state.message)
+    }
+
+    @Test fun firstAccountResumesRecordingWithCommittedAccount() = Fixture().run {
+        model.editor(empty)
+        val freshStart = (state.panel as Panel.AccountForm).draft
+        assertTrue(freshStart.resumeEntry)
+        model.change(Panel.AccountForm(freshStart.copy(kind = AccountKind.CASH, name = "Tunai", opening = "100")))
+        val account = Account(42, AccountKind.CASH, "Tunai", "tunai", 100, 0, "UTC", 0)
+        repo.read = { empty.copy(accounts = listOf(account), projection = Projection(mapOf(42L to 100L), 100, emptyMap())) }
+
+        model.save()
+
+        val editor = (state.panel as Panel.Editor).draft
+        assertEquals(42L, editor.account)
+        assertNull(editor.id)
+        assertFalse(state.dirty)
+        assertEquals(1, repo.writes.size)
+    }
+
     private class Fixture {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         val repo = FakeLedger()
-        val draft = Panel.AccountForm(false, AccountKind.CASH, "Tunai", "100")
+        val draft = Panel.AccountForm(AccountDraft(false, AccountKind.CASH, "Tunai", "100"))
         val model = SheetViewModel(
-            repo, TransactionEngine(Clock.systemUTC()),
-            AccountFormViewModel(SavedStateHandle(), repo, repo, repo, scope), scope
+            AccountFormViewModel(SavedStateHandle(), repo, repo, repo, scope),
+            TransactionFormViewModel(SavedStateHandle(), repo, repo, repo, TransactionEngine(Clock.systemUTC()), scope),
+            TransactionDetailViewModel(SavedStateHandle(), repo, repo, repo, scope),
+            scope,
         ).also { it.open(draft) }
         val state get() = model.uiState.value
 
@@ -141,8 +213,8 @@ class SheetViewModelTest {
         override suspend fun correctOpening(action: UUID, id: Long, raw: String): Long = error("unused")
         override suspend fun saveCategory(action: UUID, id: Long?, direction: Direction, rawName: String, icon: String): Long = error("unused")
         override suspend fun deleteCategory(action: UUID, id: Long): Long = error("unused")
-        override suspend fun saveEntry(action: UUID, id: Long?, input: EntryInput): Long = error("unused")
-        override suspend fun deleteEntry(action: UUID, id: Long): Long = error("unused")
+        override suspend fun saveEntry(action: UUID, id: Long?, input: EntryInput): Long { writes += action; return write() }
+        override suspend fun deleteEntry(action: UUID, id: Long): Long { writes += action; return write() }
     }
 
     private companion object {

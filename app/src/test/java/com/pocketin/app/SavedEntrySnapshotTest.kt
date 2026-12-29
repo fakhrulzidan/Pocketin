@@ -14,8 +14,11 @@ import com.pocketin.app.core.domain.repository.CategoryRepository
 import com.pocketin.app.core.domain.repository.LedgerRepository
 import com.pocketin.app.feature.accounts.AccountFormViewModel
 import com.pocketin.app.presentation.LedgerViewModel
-import com.pocketin.app.presentation.Panel
-import com.pocketin.app.presentation.SheetViewModel
+import com.pocketin.app.feature.transactions.TransactionDetailViewModel
+import com.pocketin.app.feature.transactions.TransactionDraft
+import com.pocketin.app.feature.transactions.TransactionFormViewModel
+import com.pocketin.app.navigation.Panel
+import com.pocketin.app.navigation.SheetViewModel
 import java.time.Clock
 import java.time.LocalDateTime
 import java.time.ZoneOffset
@@ -46,9 +49,11 @@ class SavedEntrySnapshotTest {
         try {
             val ledger = LedgerViewModel(repo, emptyFlow(), scope)
             val account = AccountFormViewModel(SavedStateHandle(), repo, repo, repo, scope)
-            val sheets = SheetViewModel(repo, engine, account, scope, ledger::publishCommitted)
+            val form = TransactionFormViewModel(SavedStateHandle(), repo, repo, repo, engine, scope)
+            val detail = TransactionDetailViewModel(SavedStateHandle(), repo, repo, repo, scope)
+            val sheets = SheetViewModel(account, form, detail, scope, ledger::publishCommitted)
 
-            sheets.open(Panel.Editor(null, 1, 2, Direction.INCOME, "100", "", local, zone, null))
+            sheets.open(Panel.Editor(TransactionDraft(null, 1, 2, Direction.INCOME, "100", "", local, zone, null)))
             sheets.save()
 
             val feedback = withTimeout(5_000) { sheets.uiState.first { it.savedEntry != null } }
