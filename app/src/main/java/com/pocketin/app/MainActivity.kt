@@ -10,14 +10,31 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.key
 import com.pocketin.app.feature.settings.SettingsViewModel
 import com.pocketin.app.navigation.PocketinApp
-import com.pocketin.app.presentation.FinanceViewModel
+import com.pocketin.app.presentation.LedgerViewModel
+import com.pocketin.app.presentation.SheetViewModel
+import com.pocketin.app.feature.home.HomeViewModel
+import com.pocketin.app.feature.history.HistoryViewModel
+import androidx.lifecycle.createSavedStateHandle
 
 class MainActivity : ComponentActivity() {
-    private val model by viewModels<FinanceViewModel> {
+    private val ledger by viewModels<LedgerViewModel> {
         val app = application as PocketinApplication
         viewModelFactory {
-            initializer { FinanceViewModel(app.ledger, app.engine, app.preferences.state) }
+            initializer { LedgerViewModel(app.ledger, app.preferences.state) }
         }
+    }
+
+    private val sheets by viewModels<SheetViewModel> {
+        val app = application as PocketinApplication
+        viewModelFactory { initializer { SheetViewModel(app.ledger, app.engine, ledger) } }
+    }
+
+    private val home by viewModels<HomeViewModel> {
+        viewModelFactory { initializer { HomeViewModel(createSavedStateHandle()) } }
+    }
+
+    private val history by viewModels<HistoryViewModel> {
+        viewModelFactory { initializer { HistoryViewModel(createSavedStateHandle()) } }
     }
 
     private val settings by viewModels<SettingsViewModel> {
@@ -28,6 +45,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { key(model.session) { PocketinApp(model, settings) } }
+        setContent { key(ledger.session) { PocketinApp(ledger, sheets, home, history, settings) } }
     }
 }
