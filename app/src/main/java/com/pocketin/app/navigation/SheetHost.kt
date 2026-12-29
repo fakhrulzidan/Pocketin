@@ -2,7 +2,9 @@ package com.pocketin.app.navigation
 
 import com.pocketin.app.feature.transactions.TransactionDetail
 import com.pocketin.app.feature.transactions.TransactionForm
-import com.pocketin.app.presentation.FinanceViewModel
+import com.pocketin.app.core.domain.model.Entry
+import java.time.LocalDateTime
+import com.pocketin.app.presentation.SheetUiState
 import com.pocketin.app.presentation.Panel
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -27,24 +29,30 @@ import com.pocketin.app.feature.accounts.*
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SheetHost(
-    model: FinanceViewModel,
+    state: SheetUiState,
     ledger: LedgerSnapshot,
-    money: (Long) -> String
+    money: (Long) -> String,
+    onClose: () -> Unit,
+    onChange: (Panel) -> Unit,
+    onEdit: (Entry) -> Unit,
+    onSave: () -> Unit,
+    requiresInclusion: (Panel.Editor) -> Boolean,
+    onTimeChange: (Panel.Editor, LocalDateTime) -> Unit,
 ) {
-    val panel = model.panel ?: return
+    val panel = state.panel ?: return
     val focus = LocalFocusManager.current
     var discard by remember { mutableStateOf(false) }
     var delete by remember { mutableStateOf(false) }
 
     fun dismiss() {
-        if (!model.busy && !model.uncertain) {
-            if (model.dirty) discard = true else model.close()
+        if (!state.busy && !state.uncertain) {
+            if (state.dirty) discard = true else onClose()
         }
     }
 
-    val isDirty by rememberUpdatedState(model.dirty)
-    val isBusy by rememberUpdatedState(model.busy)
-    val isUncertain by rememberUpdatedState(model.uncertain)
+    val isDirty by rememberUpdatedState(state.dirty)
+    val isBusy by rememberUpdatedState(state.busy)
+    val isUncertain by rememberUpdatedState(state.uncertain)
 
     val sheet = rememberModalBottomSheetState(
         skipPartiallyExpanded = true,
@@ -103,7 +111,7 @@ internal fun SheetHost(
                     )
                     IconButton(
                         onClick = { dismiss() },
-                        enabled = !model.busy,
+                        enabled = !state.busy,
                         modifier = Modifier.size(32.dp)
                     ) {
                         CloseCrossIcon(
@@ -114,13 +122,13 @@ internal fun SheetHost(
                 }
 
                 when (panel) {
-                    is Panel.AccountForm -> AccountForm(panel, model::change)
+                    is Panel.AccountForm -> AccountForm(panel, onChange)
                     is Panel.Editor -> TransactionForm(
                         ledger,
                         panel,
-                        model.requiresInclusion(panel),
-                        onChange = model::change,
-                        onTimeChange = { model.changeTime(panel, it) },
+                        requiresInclusion(panel),
+                        onChange = onChange,
+                        onTimeChange = { onTimeChange(panel, it) },
                         money = money
                     )
 
@@ -138,26 +146,26 @@ internal fun SheetHost(
                             TransactionDetail(
                                 row,
                                 money,
-                                !model.busy,
-                                { model.editor(row) },
+                                !state.busy,
+                                { onEdit(row) },
                                 { delete = true }
                             )
                         }
                 }
 
-                model.error?.let {
+                state.error?.let {
                     Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
                 }
 
-                if (panel is Panel.AccountForm || panel is Panel.Editor || model.uncertain) {
+                if (panel is Panel.AccountForm || panel is Panel.Editor || state.uncertain) {
                     Spacer(Modifier.height(4.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End
                     ) {
                         Button(
-                            onClick = { focus.clearFocus(); model.save() },
-                            enabled = !model.busy,
+                            onClick = { focus.clearFocus(); onSave() },
+                            enabled = !state.busy,
                             shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = primaryColor,
@@ -167,8 +175,8 @@ internal fun SheetHost(
                             modifier = Modifier.heightIn(min = 48.dp)
                         ) {
                             Text(
-                                text = if (model.busy) "Menyimpan…"
-                                else if (model.uncertain) "Periksa status simpan"
+                                text = if (state.busy) "Menyimpan…"
+                                else if (state.uncertain) "Periksa status simpan"
                                 else "Simpan",
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold
@@ -182,36 +190,7 @@ internal fun SheetHost(
         }
     }
 
-    if (discard) AlertDialog(
-        onDismissRequest = { discard = false },
-        title = { Text("Buang perubahan?") },
-        confirmButton = {
-            TextButton(onClick = { discard = false; model.close() }) {
-                Text("Buang perubahan")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = { discard = false }) {
-                Text("Lanjut mengisi")
-            }
-        }
-    )
-
-    if (delete) AlertDialog(
-        onDismissRequest = { delete = false },
-        title = { Text("Hapus transaksi ini?") },
-        text = { Text("Saldo dan arus kas akan dihitung kembali.") },
-        confirmButton = {
-            TextButton(onClick = { delete = false; model.save() }) {
-                Text("Hapus")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = { delete = false }) {
-                Text("Batal")
-            }
-        }
-    )
+    SheetDialogs(discard, delete, { discard = false }, onClose, { delete = false }, onSave)
 }
 
 @Composable
