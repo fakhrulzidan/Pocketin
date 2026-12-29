@@ -41,6 +41,7 @@ class TransactionEngineTest {
     }
 
     @Test fun inputAndCapacityBoundaries() {
+        assertEquals("−Rp9.223.372.036.854.775.808", engine.formatRupiah(Long.MIN_VALUE))
         assertEquals(999999999999L, engine.amount("999999999999"))
         assertEquals(0L, engine.amount("0", true))
         for (raw in listOf("", "0", "-1", "1.0", "2e1", "1000000000000")) {

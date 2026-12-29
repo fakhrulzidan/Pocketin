@@ -10,6 +10,11 @@ data class CashFlow(val income: Long, val expense: Long) {
 data class Projection(val balances: Map<Long, Long>, val total: Long, val months: Map<YearMonth, CashFlow>)
 
 class TransactionEngine(private val clock: Clock) {
+    fun formatRupiah(value: Long): String {
+        val digits = value.toBigInteger().abs().toString().reversed().chunked(3).joinToString(".").reversed()
+        return if (value < 0) "−Rp$digits" else "Rp$digits"
+    }
+
     fun now(zone: ZoneId): EventTime {
         val current = clock.instant().atZone(zone)
         return time(current.toLocalDateTime(), zone, current.offset)
@@ -21,7 +26,7 @@ class TransactionEngine(private val clock: Clock) {
         require(offsets.isNotEmpty()) { "Jam tidak tersedia di zona ini" }
         val offset = previous?.takeIf { it in offsets } ?: offsets.first()
         return EventTime(minute.toLocalDate().toString(), minute.hour * 60 + minute.minute,
-            zone.id, offset.totalSeconds, minute.toEpochSecond(offset) / 60)
+            zone.id, offset.totalSeconds, Math.floorDiv(minute.toEpochSecond(offset), 60L))
     }
 
     fun inclusion(event: EventTime, reference: Long, choice: Inclusion?): Inclusion {
@@ -59,11 +64,16 @@ class TransactionEngine(private val clock: Clock) {
                 balances[entry.accountId] = balances.getValue(entry.accountId) + delta
             }
         }
-        return Projection(balances.mapValues { it.value.longValueExact() },
-            balances.values.fold(BigInteger.ZERO, BigInteger::add).longValueExact(),
-            months.mapValues { (_, sums) -> CashFlow(sums.getOrDefault(Direction.INCOME, BigInteger.ZERO).longValueExact(),
-                sums.getOrDefault(Direction.EXPENSE, BigInteger.ZERO).longValueExact()) })
+        return Projection(balances.mapValues { it.value.checkedLong() },
+            balances.values.fold(BigInteger.ZERO, BigInteger::add).checkedLong(),
+            months.mapValues { (_, sums) -> CashFlow(sums.getOrDefault(Direction.INCOME, BigInteger.ZERO).checkedLong(),
+                sums.getOrDefault(Direction.EXPENSE, BigInteger.ZERO).checkedLong()) })
     }
+}
+
+private fun BigInteger.checkedLong(): Long {
+    if (bitLength() > 63) throw ArithmeticException("Hasil perhitungan di luar batas")
+    return toLong()
 }
 
 internal fun nameKey(raw: String): String {

@@ -1,0 +1,66 @@
+package com.pocketin.app.feature.transactions
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.pocketin.app.R
+import com.pocketin.app.ledger.Account
+import com.pocketin.app.ledger.AccountKind
+import com.pocketin.app.ui.components.Glyph
+
+@Composable
+internal fun AccountOption(account: Account, isSelected: Boolean, contentColor: Color, balance: Long, money: (Long) -> String) {
+    val badgeBg = when (account.kind) {
+        AccountKind.BANK -> Color(0xFFFBE5A1)
+        AccountKind.CASH -> Color(0xFFBFEAD8)
+        else -> Color(0xFFF6C7D4)
+    }
+    val iconRes = when (account.kind) {
+        AccountKind.BANK -> R.drawable.saku_landmark
+        AccountKind.CASH -> R.drawable.saku_banknote
+        else -> R.drawable.saku_wallet
+    }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .background(badgeBg, RoundedCornerShape(10.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            CompositionLocalProvider(LocalContentColor provides Color(0xFF2E2844)) {
+                Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
+                    Glyph(iconRes)
+                }
+            }
+        }
+        Text(
+            text = account.name,
+            modifier = Modifier.weight(1f),
+            fontSize = 14.sp,
+            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+            color = contentColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = money(balance),
+            fontSize = 13.sp,
+            color = contentColor.copy(alpha = 0.78f),
+            maxLines = 1
+        )
+    }
+}

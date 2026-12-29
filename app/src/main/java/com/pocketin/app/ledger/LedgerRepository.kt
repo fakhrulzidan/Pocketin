@@ -20,15 +20,15 @@ data class LedgerSnapshot(val accounts: List<Account>, val categories: List<Cate
     }
 }
 
-class LedgerRepository(private val db: LedgerDatabase, private val engine: TransactionEngine) {
+class LedgerRepository(private val db: LedgerDatabase, private val engine: TransactionEngine) : CoreFinanceLedger {
     private val dao = db.ledger()
-    suspend fun snapshot(): LedgerSnapshot = db.withTransaction {
+    override suspend fun snapshot(): LedgerSnapshot = db.withTransaction {
         val accounts = dao.accounts()
         val entries = dao.entries()
         LedgerSnapshot(accounts, dao.categories(), entries, engine.project(accounts, entries))
     }
 
-    suspend fun result(action: UUID) = db.withTransaction { dao.result(action.toString()) }
+    override suspend fun result(action: UUID) = db.withTransaction { dao.result(action.toString()) }
 
     private suspend fun commit(action: UUID, kind: String, mutation: suspend () -> Long): Long = db.withTransaction {
         val key = action.toString()
@@ -44,7 +44,7 @@ class LedgerRepository(private val db: LedgerDatabase, private val engine: Trans
         }
     }
 
-    suspend fun createAccount(action: UUID, kind: AccountKind, rawName: String, opening: String,
+    override suspend fun createAccount(action: UUID, kind: AccountKind, rawName: String, opening: String,
         zone: ZoneId) = commit(action, "createAccount") {
         val name = engine.label(rawName, 60, true)
         val reference = engine.now(zone)
@@ -80,7 +80,7 @@ class LedgerRepository(private val db: LedgerDatabase, private val engine: Trans
         id
     }
 
-    suspend fun saveEntry(action: UUID, id: Long?, input: EntryInput) =
+    override suspend fun saveEntry(action: UUID, id: Long?, input: EntryInput) =
         commit(action, if (id == null) "createEntry" else "editEntry") {
             val old = id?.let { key -> dao.entries().single { it.id == key } }
             val account = dao.accounts().single { it.id == input.accountId }
@@ -99,7 +99,7 @@ class LedgerRepository(private val db: LedgerDatabase, private val engine: Trans
             }
         }
 
-    suspend fun deleteEntry(action: UUID, id: Long) = commit(action, "deleteEntry") {
+    override suspend fun deleteEntry(action: UUID, id: Long) = commit(action, "deleteEntry") {
         dao.delete(dao.entries().single { it.id == id })
         id
     }

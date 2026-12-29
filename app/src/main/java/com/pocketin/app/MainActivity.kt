@@ -1,47 +1,34 @@
 package com.pocketin.app
 
 import android.os.Bundle
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.pocketin.app.ledger.FinanceApplication
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.pocketin.app.ui.theme.PocketinTheme
+import androidx.activity.viewModels
+import androidx.compose.runtime.key
+import com.pocketin.app.feature.settings.SettingsViewModel
+import com.pocketin.app.navigation.FinanceApp
+import com.pocketin.app.presentation.FinanceViewModel
 
 class MainActivity : ComponentActivity() {
+    private val model by viewModels<FinanceViewModel> {
+        val app = application as FinanceApplication
+        viewModelFactory {
+            initializer { FinanceViewModel(app.ledger, app.engine, app.preferences.state) }
+        }
+    }
+
+    private val settings by viewModels<SettingsViewModel> {
+        val app = application as FinanceApplication
+        viewModelFactory { initializer { SettingsViewModel(app.preferences) } }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent {
-            PocketinTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    PocketinTheme {
-        Greeting("Android")
+        setContent { key(model.session) { FinanceApp(model, settings) } }
     }
 }
