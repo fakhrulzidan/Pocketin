@@ -130,10 +130,10 @@ class SheetViewModel(
     }
 
     private suspend fun finish(draft: Panel?, id: Long) {
-        ledger.reload()
+        val committed = repo.snapshot()
         state.value = state.value.copy(uncertain = false, busy = false)
         open(null)
-        if (draft is Panel.AccountForm && draft.resumeEntry) editor()
+        if (draft is Panel.AccountForm && draft.resumeEntry) open(transactionEditor.open(committed, null))
         else if (draft is Panel.Editor) {
             state.value = state.value.copy(message = "Transaksi tersimpan · " + draft.local.toLocalDate(), savedEntry = id)
         } else state.value = state.value.copy(message = if (draft is Panel.Detail) "Transaksi dihapus" else "Rekening tersimpan")
