@@ -1,5 +1,9 @@
 package com.pocketin.app.feature.transactions
 
+import com.pocketin.app.core.designsystem.theme.SakuColors
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -54,9 +58,9 @@ internal fun <T, K> CustomDropdownField(
         label = "dropdownChevron"
     )
 
-    val popupBg = Color(0xFF2C2847)
-    val popupBorder = Color(0xFF4C559A)
-    val selectedRowBg = Color(0xFF403B63)
+    val popupBg = SakuColors.PickerSurface
+    val popupBorder = SakuColors.PickerBorder
+    val selectedRowBg = SakuColors.PickerSelected
 
     Column(modifier = Modifier.fillMaxWidth()) {
         FormFieldLabel(label)
@@ -149,7 +153,7 @@ internal fun <T, K> CustomDropdownField(
                             ) {
                                 if (items.isEmpty()) {
                                     Text(
-                                        text = "Belum ada pilihan",
+                                        text = stringResource(R.string.no_options),
                                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                                         fontSize = 14.sp,
                                         color = textColor.copy(alpha = 0.6f)

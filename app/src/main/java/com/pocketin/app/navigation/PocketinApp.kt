@@ -1,5 +1,11 @@
 package com.pocketin.app.navigation
 
+import com.pocketin.app.core.ui.state.resolve
+
+import com.pocketin.app.core.designsystem.theme.SakuColors
+
+import androidx.compose.ui.res.stringResource
+
 import com.pocketin.app.core.ui.format.formatRupiah
 
 import android.app.Activity
@@ -86,7 +92,7 @@ internal fun PocketinApp(
         if (ledger == null || prefs == null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 if (!ledgerState.readError) CircularProgressIndicator() else TextButton(onClick = { model.refresh() }) {
-                    Text("Coba lagi")
+                    Text(stringResource(R.string.retry))
                 }
             }
             return@PocketinTheme
@@ -127,7 +133,7 @@ internal fun PocketinApp(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = tab,
+                                text = destinationLabel(tab),
                                 modifier = Modifier.weight(1f),
                                 style = MaterialTheme.typography.headlineLarge
                             )
@@ -146,7 +152,7 @@ internal fun PocketinApp(
                                             Modifier.size(18.dp),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            Glyph(R.drawable.saku_settings, "Pengaturan")
+                                            Glyph(R.drawable.saku_settings, stringResource(R.string.settings_title))
                                         }
                                     }
                                 }
@@ -155,7 +161,7 @@ internal fun PocketinApp(
                     }
 
                     if (ledgerState.readError) {
-                        TextButton(onClick = model::refresh) { Text("Coba lagi") }
+                        TextButton(onClick = model::refresh) { Text(stringResource(R.string.retry)) }
                     }
                     NavHost(nav, startDestination = "Beranda") {
                         composable("Beranda") {
@@ -206,14 +212,14 @@ internal fun PocketinApp(
 
                 // Floating Toast/Banner notifikasi di atas
                 if (showToast && sheetState.message != null) {
-                    val message = sheetState.message!!
+                    val message = sheetState.message!!.resolve()
                     Surface(
                         modifier = Modifier
                             .align(Alignment.TopCenter)
                             .padding(start = 16.dp, end = 16.dp, top = 12.dp)
                             .fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
-                        color = if (dark) Color(0xFF3A3555) else Color(0xFF292B76),
+                        color = if (dark) SakuColors.ToastDarkSurface else SakuColors.Primary,
                         contentColor = Color.White,
                         shadowElevation = 10.dp,
                         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f))
@@ -242,10 +248,10 @@ internal fun PocketinApp(
                                     }
                                 ) {
                                     Text(
-                                        text = "Lihat detail",
+                                        text = stringResource(R.string.view_detail),
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (dark) Color(0xFFFBE5A1) else Color(0xFFF6B192)
+                                        color = if (dark) SakuColors.WalletPaper else SakuColors.CatatFill
                                     )
                                 }
                             }

@@ -1,9 +1,10 @@
 package com.pocketin.app.feature.settings
 
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.selection.selectable
 import com.pocketin.app.core.domain.model.Theme
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -16,10 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -35,7 +32,7 @@ internal fun SettingsScreen(
     onBack: () -> Unit,
     onOpenCategories: () -> Unit = {}
 ) {
-    val themeOptions = listOf(Theme.SYSTEM to "Sesuai sistem", Theme.LIGHT to "Terang", Theme.DARK to "Gelap")
+    val themeOptions = listOf(Theme.SYSTEM to stringResource(R.string.theme_system), Theme.LIGHT to stringResource(R.string.theme_light), Theme.DARK to stringResource(R.string.theme_dark))
 
     val contentColor = MaterialTheme.colorScheme.onBackground
     val mutedColor = contentColor.copy(alpha = 0.7f)
@@ -72,7 +69,7 @@ internal fun SettingsScreen(
                 }
 
                 Text(
-                    text = "Pengaturan",
+                    text = stringResource(R.string.settings_title),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = contentColor
@@ -93,7 +90,7 @@ internal fun SettingsScreen(
                     .padding(horizontal = 18.dp, vertical = 16.dp)
             ) {
                 Text(
-                    text = "Tampilan",
+                    text = stringResource(R.string.settings_appearance),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = contentColor,
@@ -136,7 +133,7 @@ internal fun SettingsScreen(
             }
         }
 
-        if (saveError) Text("Tema belum tersimpan. Pilih kembali untuk mencoba lagi.", color = MaterialTheme.colorScheme.error)
+        if (saveError) Text(stringResource(R.string.error_theme_save), color = MaterialTheme.colorScheme.error)
 
         // Card 2: Pencatatan (Kategori)
         Surface(
@@ -151,7 +148,7 @@ internal fun SettingsScreen(
                     .padding(horizontal = 18.dp, vertical = 16.dp)
             ) {
                 Text(
-                    text = "Pencatatan",
+                    text = stringResource(R.string.settings_recording),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = contentColor,
@@ -171,13 +168,13 @@ internal fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         Text(
-                            text = "Kategori",
+                            text = stringResource(R.string.category),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = contentColor
                         )
                         Text(
-                            text = "Kelola pilihan pemasukan dan pengeluaran",
+                            text = stringResource(R.string.category_hint),
                             fontSize = 13.sp,
                             color = mutedColor
                         )

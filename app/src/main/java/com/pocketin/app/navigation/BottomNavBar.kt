@@ -1,5 +1,9 @@
 package com.pocketin.app.navigation
 
+import com.pocketin.app.core.designsystem.theme.SakuColors
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -49,13 +53,13 @@ internal fun BottomNavBar(
     val bubbleOverhang = 20.dp
     val totalHeight = pillHeight + bubbleOverhang
 
-    val pillColor = if (dark) MaterialTheme.colorScheme.surface else Color(0xFFFFFCF9)
+    val pillColor = if (dark) MaterialTheme.colorScheme.surface else SakuColors.NavSurface
     val ringColor = if (dark) MaterialTheme.colorScheme.surface else Color.White
     val activeColor = MaterialTheme.colorScheme.primary
     val activeIconColor = MaterialTheme.colorScheme.onPrimary
     val inactiveContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f)
-    val catatBgColor = if (dark) Color(0xFFEBA587) else Color(0xFFF6B192)
-    val catatContentColor = if (dark) Color(0xFF222036) else Color(0xFF292B76)
+    val catatBgColor = if (dark) SakuColors.CatatDarkFill else SakuColors.CatatFill
+    val catatContentColor = if (dark) SakuColors.DarkBackground else SakuColors.Primary
 
     Row(
         modifier = Modifier
@@ -138,7 +142,7 @@ internal fun BottomNavBar(
                     Glyph(R.drawable.saku_plus)
                 }
                 Text(
-                    text = "Catat",
+                    text = stringResource(R.string.record),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     color = catatContentColor,
@@ -229,7 +233,7 @@ private fun FloatingNavTabItem(
         }
 
         Text(
-            text = label,
+            text = destinationLabel(label),
             modifier = Modifier.padding(bottom = 10.dp),
             fontSize = 11.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,

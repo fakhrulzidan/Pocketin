@@ -8,6 +8,8 @@ import com.pocketin.app.core.domain.model.EntryInput
 import com.pocketin.app.core.domain.repository.LedgerRepository
 
 import com.pocketin.app.core.domain.repository.LedgerConstraintException
+import com.pocketin.app.R
+import com.pocketin.app.core.ui.state.UiText
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
@@ -23,8 +25,8 @@ data class SheetUiState(
     val dirty: Boolean = false,
     val busy: Boolean = false,
     val uncertain: Boolean = false,
-    val error: String? = null,
-    val message: String? = null,
+    val error: UiText? = null,
+    val message: UiText? = null,
     val savedEntry: Long? = null,
 )
 
@@ -107,10 +109,10 @@ class SheetViewModel(
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 val message = when (e) {
-                    is LedgerConstraintException -> "Nama rekening sudah digunakan"
-                    is IllegalArgumentException -> e.message?.takeUnless { it.startsWith("Failed requirement") } ?: "Periksa isian"
-                    is ArithmeticException -> "Hasil saldo atau arus kas melampaui batas"
-                    else -> { state.value = state.value.copy(uncertain = true); "Periksa status simpan sebelum mencoba lagi." }
+                    is LedgerConstraintException -> UiText.Resource(R.string.error_duplicate_account)
+                    is IllegalArgumentException -> inputError(e.message)
+                    is ArithmeticException -> UiText.Resource(R.string.error_projection_overflow)
+                    else -> { state.value = state.value.copy(uncertain = true); UiText.Resource(R.string.error_check_save) }
                 }
                 state.value = state.value.copy(error = message)
             } finally { state.value = state.value.copy(busy = false) }
@@ -124,10 +126,10 @@ class SheetViewModel(
             try {
                 val result = repo.result(action)
                 if (result != null) finish(draft, result.resultId)
-                else state.value = state.value.copy(uncertain = false, error = "Perubahan belum tersimpan. Coba lagi.")
+                else state.value = state.value.copy(uncertain = false, error = UiText.Resource(R.string.error_save_failed))
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                state.value = state.value.copy(error = "Status belum diketahui. Periksa kembali.")
+                state.value = state.value.copy(error = UiText.Resource(R.string.error_save_unknown))
             } finally { state.value = state.value.copy(busy = false) }
         }
     }
@@ -139,7 +141,21 @@ class SheetViewModel(
         open(null)
         if (draft is Panel.AccountForm && draft.resumeEntry) open(transactionEditor.open(committed, null))
         else if (draft is Panel.Editor) {
-            state.value = state.value.copy(message = "Transaksi tersimpan · " + draft.local.toLocalDate(), savedEntry = id)
-        } else state.value = state.value.copy(message = if (draft is Panel.Detail) "Transaksi dihapus" else "Rekening tersimpan")
+            state.value = state.value.copy(message = UiText.Resource(R.string.entry_saved, draft.local.toLocalDate().toString()), savedEntry = id)
+        } else state.value = state.value.copy(message = if (draft is Panel.Detail) UiText.Resource(R.string.entry_deleted) else UiText.Resource(R.string.account_saved))
+    }
+    private fun inputError(message: String?): UiText = when (message) {
+        "Pilih jenis rekening" -> UiText.Resource(R.string.pick_account_type)
+        "Isi nama rekening" -> UiText.Resource(R.string.error_account_name)
+        "Pilih rekening" -> UiText.Resource(R.string.pick_account)
+        "Pilih kategori" -> UiText.Resource(R.string.pick_category)
+        "Masukkan rupiah utuh" -> UiText.Resource(R.string.error_amount_format)
+        "Nominal di luar batas" -> UiText.Resource(R.string.error_amount_range)
+        "Jam tidak tersedia di zona ini" -> UiText.Resource(R.string.error_invalid_time)
+        "Waktu di masa depan" -> UiText.Resource(R.string.error_future_time)
+        "Pilih inklusi saldo awal" -> UiText.Resource(R.string.error_inclusion_required)
+        null -> UiText.Resource(R.string.error_check_input)
+        else -> if (message.startsWith("Failed requirement")) UiText.Resource(R.string.error_check_input)
+            else UiText.Literal(message)
     }
 }

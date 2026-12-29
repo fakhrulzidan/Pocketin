@@ -5,16 +5,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 private val light = lightColorScheme(
-    primary = Color(0xff292b76), onPrimary = Color(0xfffff9ed),
-    background = Color(0xfffff4e8), onBackground = Color(0xff26284a),
-    surface = Color(0xfffffaf4), onSurface = Color(0xff26284a),
-    surfaceVariant = Color(0xfff8e7d5), onSurfaceVariant = Color(0xff62586d),
-    outline = Color(0xff88728a), outlineVariant = Color(0xffe0cbb8),
-    secondary = Color(0xff393c9e), error = Color(0xff9a3150),
+    primary = SakuColors.Primary, onPrimary = SakuColors.PrimaryInk,
+    background = SakuColors.DayBackground, onBackground = SakuColors.Ink,
+    surface = SakuColors.DaySurface, onSurface = SakuColors.Ink,
+    surfaceVariant = SakuColors.DayTile, onSurfaceVariant = SakuColors.SecondaryInk,
+    outline = SakuColors.ControlOutline, outlineVariant = SakuColors.Divider,
+    secondary = SakuColors.Link, error = SakuColors.ErrorInk,
 )
 private val dark = darkColorScheme(
-    primary = Color(0xfffbe5a1), onPrimary = Color(0xff2e2844),
-    background = Color(0xff222036), surface = Color(0xff2e2b44),
+    primary = SakuColors.WalletPaper, onPrimary = SakuColors.WalletInk,
+    background = SakuColors.DarkBackground, surface = SakuColors.DarkSurface,
 )
 
 @Composable

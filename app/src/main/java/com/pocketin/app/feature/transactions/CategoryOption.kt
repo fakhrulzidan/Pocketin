@@ -1,5 +1,9 @@
 package com.pocketin.app.feature.transactions
 
+import com.pocketin.app.core.designsystem.icon.CheckMarkIcon
+
+import com.pocketin.app.core.designsystem.theme.SakuColors
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,10 +23,10 @@ import com.pocketin.app.core.designsystem.icon.Glyph
 @Composable
 internal fun CategoryOption(category: Category, isSelected: Boolean, contentColor: Color) {
     val palette = listOf(
-        Color(0xFFF6BE9A), // peach
-        Color(0xFFD6E2FF), // biru muda
-        Color(0xFFF6C7D4), // pink muda
-        Color(0xFFE2D9F9)  // lavender muda
+        SakuColors.CategoryPeach, // peach
+        SakuColors.CategoryBlue, // biru muda
+        SakuColors.WalletBadge, // pink muda
+        SakuColors.CategoryLavender  // lavender muda
     )
     val badgeBg = palette[kotlin.math.abs(category.name.hashCode()) % palette.size]
 
@@ -37,7 +41,7 @@ internal fun CategoryOption(category: Category, isSelected: Boolean, contentColo
                 .background(badgeBg, RoundedCornerShape(10.dp)),
             contentAlignment = Alignment.Center
         ) {
-            CompositionLocalProvider(LocalContentColor provides Color(0xFF2E2844)) {
+            CompositionLocalProvider(LocalContentColor provides SakuColors.WalletInk) {
                 Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
                     Glyph(R.drawable.saku_tag)
                 }

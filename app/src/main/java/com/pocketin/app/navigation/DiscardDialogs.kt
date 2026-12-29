@@ -1,5 +1,9 @@
 package com.pocketin.app.navigation
 
+import com.pocketin.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -13,31 +17,31 @@ internal fun SheetDialogs(
 ) {
     if (showDiscard) AlertDialog(
         onDismissRequest = onDismissDiscard,
-        title = { Text("Buang perubahan?") },
+        title = { Text(stringResource(R.string.discard_title)) },
         confirmButton = {
             TextButton(onClick = { onDismissDiscard(); onDiscard() }) {
-                Text("Buang perubahan")
+                Text(stringResource(R.string.discard_confirm))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismissDiscard) {
-                Text("Lanjut mengisi")
+                Text(stringResource(R.string.discard_dismiss))
             }
         }
     )
 
     if (showDelete) AlertDialog(
         onDismissRequest = onDismissDelete,
-        title = { Text("Hapus transaksi ini?") },
-        text = { Text("Saldo dan arus kas akan dihitung kembali.") },
+        title = { Text(stringResource(R.string.delete_confirm)) },
+        text = { Text(stringResource(R.string.delete_hint)) },
         confirmButton = {
             TextButton(onClick = { onDismissDelete(); onDelete() }) {
-                Text("Hapus")
+                Text(stringResource(R.string.delete))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismissDelete) {
-                Text("Batal")
+                Text(stringResource(R.string.cancel))
             }
         }
     )

@@ -1,6 +1,10 @@
 package com.pocketin.app.feature.home.component
 
-import androidx.compose.foundation.Canvas
+import com.pocketin.app.core.designsystem.icon.SwitcherChevronIcon
+
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -12,10 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -46,9 +46,9 @@ internal fun MonthSwitcherRow(
     val monthName = month.month.getDisplayName(TextStyle.FULL, indoLocale)
         .replaceFirstChar { if (it.isLowerCase()) it.titlecase(indoLocale) else it.toString() }
     val subtitle = when {
-        month == maxMonth -> "Bulan ini"
-        month.isBefore(maxMonth) -> "Periode sebelumnya"
-        else -> "Periode berikutnya"
+        month == maxMonth -> stringResource(R.string.this_month)
+        month.isBefore(maxMonth) -> stringResource(R.string.prev_period)
+        else -> stringResource(R.string.next_period)
     }
 
     Row(
@@ -146,36 +146,6 @@ internal fun MonthSwitcherRow(
                     showPicker = false
                 }
             }
-        )
-    }
-}
-
-@Composable
-internal fun SwitcherChevronIcon(
-    isLeft: Boolean,
-    color: Color,
-    modifier: Modifier = Modifier
-) {
-    Canvas(modifier) {
-        val w = size.width
-        val h = size.height
-        val path = if (isLeft) {
-            Path().apply {
-                moveTo(w * 0.68f, h * 0.14f)
-                lineTo(w * 0.28f, h * 0.50f)
-                lineTo(w * 0.68f, h * 0.86f)
-            }
-        } else {
-            Path().apply {
-                moveTo(w * 0.32f, h * 0.14f)
-                lineTo(w * 0.72f, h * 0.50f)
-                lineTo(w * 0.32f, h * 0.86f)
-            }
-        }
-        drawPath(
-            path = path,
-            color = color,
-            style = Stroke(width = w * 0.13f, cap = StrokeCap.Round, join = StrokeJoin.Round)
         )
     }
 }
