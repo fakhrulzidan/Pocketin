@@ -5,7 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.pocketin.app.core.domain.model.LedgerSnapshot
 import com.pocketin.app.core.domain.model.UserPreferences
 import com.pocketin.app.core.domain.repository.LedgerRepository
-import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,18 +23,20 @@ class LedgerViewModel(
     val uiState = state.asStateFlow()
     val session = UUID.randomUUID()
 
+    private var observer: Job? = null
+
     init { refresh() }
 
-    fun refresh() = viewModelScope.launch {
-        try {
-            reload()
-        } catch (e: Exception) {
-            if (e is CancellationException) throw e
-            state.value = state.value.copy(readError = true)
+    fun refresh() {
+        if (observer?.isActive == true) return
+        state.value = state.value.copy(readError = false)
+        observer = viewModelScope.launch {
+            repository.observeSnapshot()
+                .catch { failure ->
+                    if (failure !is Exception) throw failure
+                    state.value = state.value.copy(readError = true)
+                }
+                .collect { state.value = LedgerUiState(snapshot = it) }
         }
-    }
-
-    suspend fun reload(): LedgerSnapshot = repository.snapshot().also {
-        state.value = LedgerUiState(snapshot = it)
     }
 }

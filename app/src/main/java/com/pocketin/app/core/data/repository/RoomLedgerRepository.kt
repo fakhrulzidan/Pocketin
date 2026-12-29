@@ -3,6 +3,9 @@ package com.pocketin.app.core.data.repository
 import com.pocketin.app.core.domain.ledger.TransactionEngine
 
 import androidx.room.withTransaction
+import androidx.room.invalidationTrackerFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import com.pocketin.app.core.domain.model.*
 import com.pocketin.app.core.domain.repository.*
 import com.pocketin.app.core.data.local.LedgerDatabase
@@ -23,6 +26,11 @@ class RoomLedgerRepository private constructor(
     constructor(db: LedgerDatabase, engine: TransactionEngine) : this(db, engine, IdempotentCommit(db, engine))
 
     private val dao = db.ledger()
+
+    override fun observeSnapshot() = db.invalidationTrackerFlow("Account", "Category", "Entry")
+        .map { snapshot() }
+        .distinctUntilChanged()
+
     override suspend fun snapshot(): LedgerSnapshot = db.withTransaction {
         val accounts = dao.accounts().map { it.toDomain() }
         val entries = dao.entries().map { it.toDomain() }

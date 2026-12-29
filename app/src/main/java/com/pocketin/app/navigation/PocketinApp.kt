@@ -153,6 +153,9 @@ internal fun PocketinApp(
                         }
                     }
 
+                    if (ledgerState.readError) {
+                        TextButton(onClick = model::refresh) { Text("Coba lagi") }
+                    }
                     NavHost(nav, startDestination = "Beranda") {
                         composable("Beranda") {
                             HomeScreen(
