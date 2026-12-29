@@ -2,6 +2,7 @@ package com.pocketin.app.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CoroutineScope
 import com.pocketin.app.core.domain.model.LedgerSnapshot
 import com.pocketin.app.core.domain.model.UserPreferences
 import com.pocketin.app.core.domain.repository.LedgerRepository
@@ -18,7 +19,9 @@ data class LedgerUiState(val snapshot: LedgerSnapshot? = null, val readError: Bo
 class LedgerViewModel(
     private val repository: LedgerRepository,
     val preferences: Flow<UserPreferences>,
+    scope: CoroutineScope? = null,
 ) : ViewModel() {
+    private val workScope = scope ?: viewModelScope
     private val state = MutableStateFlow(LedgerUiState())
     val uiState = state.asStateFlow()
     val session = UUID.randomUUID()
@@ -30,7 +33,7 @@ class LedgerViewModel(
     fun refresh() {
         if (observer?.isActive == true) return
         state.value = state.value.copy(readError = false)
-        observer = viewModelScope.launch {
+        observer = workScope.launch {
             repository.observeSnapshot()
                 .catch { failure ->
                     if (failure !is Exception) throw failure
