@@ -1,7 +1,7 @@
 package com.pocketin.app.feature.settings
 
 import androidx.compose.foundation.selection.selectable
-import com.pocketin.app.ledger.Theme
+import com.pocketin.app.core.domain.model.Theme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
