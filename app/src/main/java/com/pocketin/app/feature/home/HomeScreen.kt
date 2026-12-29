@@ -17,8 +17,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pocketin.app.feature.home.component.*
-import com.pocketin.app.ledger.CashFlow
-import com.pocketin.app.ledger.LedgerSnapshot
+import com.pocketin.app.core.domain.model.CashFlow
+import com.pocketin.app.core.domain.model.LedgerSnapshot
 import com.pocketin.app.core.ui.component.Entries
 import java.time.YearMonth
 import kotlin.math.abs

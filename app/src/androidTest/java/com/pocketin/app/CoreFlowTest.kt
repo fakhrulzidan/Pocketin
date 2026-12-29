@@ -1,5 +1,8 @@
 package com.pocketin.app
 
+import com.pocketin.app.core.domain.model.CashFlow
+import com.pocketin.app.core.domain.model.Inclusion
+
 import com.pocketin.app.presentation.FinanceViewModel
 import com.pocketin.app.presentation.Panel
 import android.widget.DatePicker

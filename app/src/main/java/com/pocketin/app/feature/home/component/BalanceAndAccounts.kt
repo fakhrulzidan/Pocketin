@@ -23,8 +23,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pocketin.app.R
-import com.pocketin.app.ledger.AccountKind
-import com.pocketin.app.ledger.LedgerSnapshot
+import com.pocketin.app.core.domain.model.AccountKind
+import com.pocketin.app.core.domain.model.LedgerSnapshot
 import com.pocketin.app.core.designsystem.icon.Glyph
 
 @Composable

@@ -21,7 +21,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.pocketin.app.ledger.LedgerSnapshot
+import com.pocketin.app.core.domain.model.LedgerSnapshot
 import com.pocketin.app.feature.accounts.*
 
 @OptIn(ExperimentalMaterial3Api::class)

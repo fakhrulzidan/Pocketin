@@ -7,7 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import com.pocketin.app.ledger.LedgerSnapshot
+import com.pocketin.app.core.domain.model.LedgerSnapshot
 import java.time.YearMonth
 import com.pocketin.app.core.ui.component.Entries
 import com.pocketin.app.core.designsystem.component.Period

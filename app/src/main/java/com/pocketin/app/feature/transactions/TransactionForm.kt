@@ -11,8 +11,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pocketin.app.R
-import com.pocketin.app.ledger.Inclusion
-import com.pocketin.app.ledger.LedgerSnapshot
+import com.pocketin.app.core.domain.model.Inclusion
+import com.pocketin.app.core.domain.model.LedgerSnapshot
 import com.pocketin.app.presentation.Panel
 import com.pocketin.app.core.designsystem.icon.Glyph
 import com.pocketin.app.core.ui.format.label

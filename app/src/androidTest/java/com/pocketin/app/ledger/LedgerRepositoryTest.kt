@@ -1,5 +1,13 @@
 package com.pocketin.app.ledger
 
+import com.pocketin.app.core.data.local.LedgerDatabase
+import com.pocketin.app.core.data.repository.RoomLedgerRepository
+import com.pocketin.app.core.domain.model.AccountKind
+import com.pocketin.app.core.domain.model.Direction
+import com.pocketin.app.core.domain.model.EntryInput
+import com.pocketin.app.core.domain.model.Inclusion
+import com.pocketin.app.core.domain.model.Operation
+
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -22,7 +30,7 @@ class LedgerRepositoryTest {
         val now = LocalDateTime.parse("2026-12-25T10:00")
         val engine = TransactionEngine(Clock.fixed(now.toInstant(zone), zone))
         try {
-            var repo = LedgerRepository(db, engine)
+            var repo = RoomLedgerRepository(db, engine)
             val account = repo.createAccount(UUID.randomUUID(), AccountKind.CASH, "Dompet", "100000", zone)
             val before = repo.snapshot()
             assertEquals(7, before.categories.size)
@@ -43,7 +51,7 @@ class LedgerRepositoryTest {
             assertEquals(ids.first(), ids.last())
             db.close()
             db = open()
-            repo = LedgerRepository(db, engine)
+            repo = RoomLedgerRepository(db, engine)
             assertEquals(ids.first(), repo.saveEntry(action, null, input))
             assertEquals(1, repo.snapshot().entries.size)
             assertEquals(50000L, repo.snapshot().projection.total)

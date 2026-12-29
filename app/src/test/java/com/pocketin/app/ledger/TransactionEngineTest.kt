@@ -1,5 +1,12 @@
 package com.pocketin.app.ledger
 
+import com.pocketin.app.core.domain.model.Account
+import com.pocketin.app.core.domain.model.AccountKind
+import com.pocketin.app.core.domain.model.CashFlow
+import com.pocketin.app.core.domain.model.Direction
+import com.pocketin.app.core.domain.model.Entry
+import com.pocketin.app.core.domain.model.Inclusion
+
 import org.junit.Assert.*
 import org.junit.Test
 import java.time.*

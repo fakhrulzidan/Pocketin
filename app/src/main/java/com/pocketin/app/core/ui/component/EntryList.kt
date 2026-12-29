@@ -1,5 +1,8 @@
 package com.pocketin.app.core.ui.component
 
+import com.pocketin.app.core.domain.model.Direction
+import com.pocketin.app.core.domain.model.Entry
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
