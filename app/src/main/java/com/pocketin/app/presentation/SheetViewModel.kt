@@ -1,6 +1,13 @@
 package com.pocketin.app.presentation
 
 import com.pocketin.app.feature.transactions.TransactionDraftEditor
+import com.pocketin.app.feature.accounts.AccountDraft
+import com.pocketin.app.feature.accounts.AccountFormViewModel
+import com.pocketin.app.core.ui.state.submitError
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import com.pocketin.app.core.domain.ledger.TransactionEngine
 
 import com.pocketin.app.core.domain.model.Entry
@@ -33,19 +40,30 @@ data class SheetUiState(
 class SheetViewModel(
     private val repo: LedgerRepository,
     engine: TransactionEngine,
-    private val ledger: LedgerViewModel,
+    private val accountForm: AccountFormViewModel,
     scope: CoroutineScope? = null,
 ) : ViewModel() {
     private val workScope = scope ?: viewModelScope
     private val transactionEditor = TransactionDraftEditor(engine)
     private val state = MutableStateFlow(SheetUiState())
-    val uiState = state.asStateFlow()
+    private fun accountPanel(draft: AccountDraft) = Panel.AccountForm(draft.resumeEntry, draft.kind, draft.name, draft.opening)
+    private fun Panel.AccountForm.toDraft() = AccountDraft(resumeEntry, kind, name, opening)
+    private fun render(base: SheetUiState, form: com.pocketin.app.core.ui.state.FormSubmitState<AccountDraft>): SheetUiState {
+        val draft = form.draft ?: return base
+        if (base.panel != null && base.panel !is Panel.AccountForm) return base
+        return base.copy(panel = accountPanel(draft), dirty = form.dirty, busy = form.busy,
+            uncertain = form.uncertain, error = form.error)
+    }
+    val uiState: StateFlow<SheetUiState> = combine(state, accountForm.uiState, ::render)
+        .stateIn(workScope, SharingStarted.Eagerly, render(state.value, accountForm.uiState.value))
+    private val currentUi get() = render(state.value, accountForm.uiState.value)
     private var initial: Panel? = null
     private var action = UUID.randomUUID()
-    private val snapshot get() = ledger.uiState.value.snapshot
+
 
     fun open(next: Panel?) {
-        if (state.value.busy || state.value.uncertain) return
+        if (currentUi.busy || currentUi.uncertain) return
+        if (next is Panel.AccountForm) accountForm.open(next.toDraft()) else accountForm.close()
         initial = next
         state.value = SheetUiState(panel = next)
         action = UUID.randomUUID()
@@ -53,19 +71,22 @@ class SheetViewModel(
 
     fun change(next: Panel) {
         if (state.value.busy || state.value.uncertain) return
+        if (next is Panel.AccountForm) {
+            accountForm.change(next.toDraft())
+            return
+        }
         action = UUID.randomUUID()
         state.value = state.value.copy(panel = next, dirty = next != initial, error = null)
     }
 
-    fun editor(row: Entry? = null) {
-        val data = snapshot ?: return
+    fun editor(data: com.pocketin.app.core.domain.model.LedgerSnapshot, row: Entry? = null) {
         if (data.accounts.isEmpty()) { open(Panel.AccountForm(true)); return }
         open(transactionEditor.open(data, row))
     }
 
-    fun requiresInclusion(draft: Panel.Editor) = transactionEditor.requiresInclusion(snapshot, draft)
+    fun requiresInclusion(snapshot: com.pocketin.app.core.domain.model.LedgerSnapshot, draft: Panel.Editor) = transactionEditor.requiresInclusion(snapshot, draft)
 
-    fun changeTime(draft: Panel.Editor, local: LocalDateTime) {
+    fun changeTime(snapshot: com.pocketin.app.core.domain.model.LedgerSnapshot, draft: Panel.Editor, local: LocalDateTime) {
         change(transactionEditor.changeTime(snapshot, draft, local))
     }
 
@@ -75,16 +96,21 @@ class SheetViewModel(
     }
 
     fun save() {
-        val draft = state.value.panel ?: return
+        val draft = currentUi.panel ?: return
+        if (draft is Panel.AccountForm) {
+            accountForm.save { saved, _, committed ->
+                if (saved.resumeEntry) editor(committed)
+                else {
+                    open(null)
+                    state.value = state.value.copy(message = UiText.Resource(R.string.account_saved))
+                }
+            }
+            return
+        }
         if (state.value.uncertain) { checkResult(draft); return }
         val token = action
         mutate {
             when (draft) {
-                is Panel.AccountForm -> {
-                    val kind = requireNotNull(draft.kind) { "Pilih jenis rekening" }
-                    require(draft.name.isNotBlank()) { "Isi nama rekening" }
-                    repo.createAccount(token, kind, draft.name, draft.opening, ZoneId.systemDefault())
-                }
                 is Panel.Editor -> {
                     val input = EntryInput(requireNotNull(draft.account) { "Pilih rekening" },
                         requireNotNull(draft.category) { "Pilih kategori" }, draft.direction, draft.amount,
@@ -108,11 +134,9 @@ class SheetViewModel(
                 finish(draft, id)
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                val message = when (e) {
-                    is LedgerConstraintException -> UiText.Resource(R.string.error_duplicate_account)
-                    is IllegalArgumentException -> inputError(e.message)
-                    is ArithmeticException -> UiText.Resource(R.string.error_projection_overflow)
-                    else -> { state.value = state.value.copy(uncertain = true); UiText.Resource(R.string.error_check_save) }
+                val message = submitError(e) ?: run {
+                    state.value = state.value.copy(uncertain = true)
+                    UiText.Resource(R.string.error_check_save)
                 }
                 state.value = state.value.copy(error = message)
             } finally { state.value = state.value.copy(busy = false) }
@@ -135,26 +159,11 @@ class SheetViewModel(
     }
 
     private suspend fun finish(draft: Panel?, id: Long) {
-        val committed = repo.snapshot()
+        repo.snapshot()
         state.value = state.value.copy(uncertain = false, busy = false)
         open(null)
-        if (draft is Panel.AccountForm && draft.resumeEntry) open(transactionEditor.open(committed, null))
-        else if (draft is Panel.Editor) {
+        if (draft is Panel.Editor) {
             state.value = state.value.copy(message = UiText.Resource(R.string.entry_saved, draft.local.toLocalDate().toString()), savedEntry = id)
         } else state.value = state.value.copy(message = if (draft is Panel.Detail) UiText.Resource(R.string.entry_deleted) else UiText.Resource(R.string.account_saved))
-    }
-    private fun inputError(message: String?): UiText = when (message) {
-        "Pilih jenis rekening" -> UiText.Resource(R.string.pick_account_type)
-        "Isi nama rekening" -> UiText.Resource(R.string.error_account_name)
-        "Pilih rekening" -> UiText.Resource(R.string.pick_account)
-        "Pilih kategori" -> UiText.Resource(R.string.pick_category)
-        "Masukkan rupiah utuh" -> UiText.Resource(R.string.error_amount_format)
-        "Nominal di luar batas" -> UiText.Resource(R.string.error_amount_range)
-        "Jam tidak tersedia di zona ini" -> UiText.Resource(R.string.error_invalid_time)
-        "Waktu di masa depan" -> UiText.Resource(R.string.error_future_time)
-        "Pilih inklusi saldo awal" -> UiText.Resource(R.string.error_inclusion_required)
-        null -> UiText.Resource(R.string.error_check_input)
-        else -> if (message.startsWith("Failed requirement")) UiText.Resource(R.string.error_check_input)
-            else UiText.Literal(message)
     }
 }
