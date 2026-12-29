@@ -1,0 +1,123 @@
+package com.pocketin.app.navigation
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.pocketin.app.R
+import com.pocketin.app.core.domain.model.Entry
+import com.pocketin.app.core.domain.model.LedgerSnapshot
+import com.pocketin.app.core.ui.state.FormSubmitState
+import com.pocketin.app.core.ui.state.UiText
+import com.pocketin.app.feature.accounts.AccountDraft
+import com.pocketin.app.feature.accounts.AccountFormViewModel
+import com.pocketin.app.feature.transactions.DeleteDraft
+import com.pocketin.app.feature.transactions.TransactionDetailViewModel
+import com.pocketin.app.feature.transactions.TransactionDraft
+import com.pocketin.app.feature.transactions.TransactionFormViewModel
+import java.time.LocalDateTime
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+
+data class SheetUiState(
+    val panel: Panel? = null,
+    val dirty: Boolean = false,
+    val busy: Boolean = false,
+    val uncertain: Boolean = false,
+    val error: UiText? = null,
+    val message: UiText? = null,
+    val savedEntry: Long? = null,
+)
+
+class SheetViewModel(
+    private val accountForm: AccountFormViewModel,
+    private val transactionForm: TransactionFormViewModel,
+    private val transactionDetail: TransactionDetailViewModel,
+    scope: CoroutineScope? = null,
+) : ViewModel() {
+    private val navigation = MutableStateFlow(SheetUiState())
+    private val currentUi get() = render(
+        navigation.value, accountForm.uiState.value, transactionForm.uiState.value, transactionDetail.uiState.value,
+    )
+    val uiState = combine(navigation, accountForm.uiState, transactionForm.uiState,
+        transactionDetail.uiState, ::render).stateIn(scope ?: viewModelScope, SharingStarted.Eagerly, currentUi)
+
+    private fun render(
+        nav: SheetUiState,
+        account: FormSubmitState<AccountDraft>,
+        entry: FormSubmitState<TransactionDraft>,
+        detail: FormSubmitState<DeleteDraft>,
+    ): SheetUiState {
+        account.draft?.let { return account.asSheet(Panel.AccountForm(it)) }
+        entry.draft?.let { return entry.asSheet(Panel.Editor(it)) }
+        detail.draft?.let { return detail.asSheet(Panel.Detail(it.id)) }
+        return nav
+    }
+
+    private fun FormSubmitState<*>.asSheet(panel: Panel) =
+        SheetUiState(panel = panel, dirty = dirty, busy = busy, uncertain = uncertain, error = error)
+
+    private fun switchSheet(open: () -> Unit) {
+        val state = currentUi
+        if (state.busy || state.uncertain) return
+        accountForm.close()
+        transactionForm.close()
+        transactionDetail.close()
+        navigation.value = SheetUiState()
+        open()
+    }
+
+    fun open(next: Panel?) = switchSheet {
+        when (next) {
+            is Panel.AccountForm -> accountForm.open(next.draft)
+            is Panel.AccountDetail -> navigation.value = SheetUiState(panel = next)
+            is Panel.Detail -> transactionDetail.open(DeleteDraft(next.id))
+            is Panel.Editor -> transactionForm.open(next.draft)
+            null -> Unit
+        }
+    }
+
+    fun change(next: Panel) {
+        when (next) {
+            is Panel.AccountForm -> accountForm.change(next.draft)
+            is Panel.Editor -> transactionForm.change(next.draft)
+            else -> Unit
+        }
+    }
+
+    fun editor(data: LedgerSnapshot, row: Entry? = null) = switchSheet {
+        if (data.accounts.isEmpty()) accountForm.open(AccountDraft(resumeEntry = true))
+        else transactionForm.open(data, row)
+    }
+
+    fun requiresInclusion(data: LedgerSnapshot, draft: Panel.Editor) =
+        transactionForm.requiresInclusion(data, draft.draft)
+
+    fun changeTime(data: LedgerSnapshot, draft: Panel.Editor, time: LocalDateTime) =
+        transactionForm.changeTime(data, draft.draft, time)
+
+    fun close() {
+        val id = (currentUi.panel as? Panel.Editor)?.draft?.id
+        open(id?.let(Panel::Detail))
+    }
+
+    fun save() {
+        when (currentUi.panel) {
+            is Panel.AccountForm -> accountForm.save { saved, _, committed ->
+                if (saved.resumeEntry) editor(committed)
+                else navigation.value = SheetUiState(message = UiText.Resource(R.string.account_saved))
+            }
+            is Panel.Editor -> transactionForm.save { draft, id, _ ->
+                navigation.value = SheetUiState(
+                    message = UiText.Resource(R.string.entry_saved, draft.local.toLocalDate().toString()),
+                    savedEntry = id,
+                )
+            }
+            is Panel.Detail -> transactionDetail.save { _, _, _ ->
+                navigation.value = SheetUiState(message = UiText.Resource(R.string.entry_deleted))
+            }
+            else -> Unit
+        }
+    }
+}

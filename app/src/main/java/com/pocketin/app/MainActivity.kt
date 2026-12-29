@@ -12,10 +12,12 @@ import com.pocketin.app.feature.settings.SettingsViewModel
 import com.pocketin.app.feature.accounts.AccountFormViewModel
 import com.pocketin.app.navigation.PocketinApp
 import com.pocketin.app.presentation.LedgerViewModel
-import com.pocketin.app.presentation.SheetViewModel
+import com.pocketin.app.navigation.SheetViewModel
 import com.pocketin.app.feature.home.HomeViewModel
 import com.pocketin.app.feature.history.HistoryViewModel
 import androidx.lifecycle.createSavedStateHandle
+import com.pocketin.app.feature.transactions.TransactionFormViewModel
+import com.pocketin.app.feature.transactions.TransactionDetailViewModel
 
 class MainActivity : ComponentActivity() {
     private val ledger by viewModels<LedgerViewModel> {
@@ -30,9 +32,22 @@ class MainActivity : ComponentActivity() {
         viewModelFactory { initializer { AccountFormViewModel(createSavedStateHandle(), app.ledger, app.ledger, app.ledger) } }
     }
 
-    private val sheets by viewModels<SheetViewModel> {
+    private val transactionForm by viewModels<TransactionFormViewModel> {
         val app = application as PocketinApplication
-        viewModelFactory { initializer { SheetViewModel(app.ledger, app.engine, accountForm) } }
+        viewModelFactory {
+            initializer { TransactionFormViewModel(createSavedStateHandle(), app.ledger, app.ledger, app.ledger, app.engine) }
+        }
+    }
+
+    private val transactionDetail by viewModels<TransactionDetailViewModel> {
+        val app = application as PocketinApplication
+        viewModelFactory {
+            initializer { TransactionDetailViewModel(createSavedStateHandle(), app.ledger, app.ledger, app.ledger) }
+        }
+    }
+
+    private val sheets by viewModels<SheetViewModel> {
+        viewModelFactory { initializer { SheetViewModel(accountForm, transactionForm, transactionDetail) } }
     }
 
     private val home by viewModels<HomeViewModel> {
