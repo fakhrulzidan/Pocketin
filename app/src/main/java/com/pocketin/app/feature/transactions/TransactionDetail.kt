@@ -1,5 +1,9 @@
 package com.pocketin.app.feature.transactions
 
+import com.pocketin.app.core.designsystem.theme.SakuColors
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,7 +36,7 @@ internal fun TransactionDetail(
     val labelColor = contentColor.copy(alpha = 0.72f)
     val primaryColor = MaterialTheme.colorScheme.primary
     val onPrimaryColor = MaterialTheme.colorScheme.onPrimary
-    val deleteTextColor = Color(0xFFF5B2BF)
+    val deleteTextColor = SakuColors.ExpenseRowInk
     val deleteBorderColor = contentColor.copy(alpha = 0.35f)
 
     val isIncome = row.direction == Direction.INCOME
@@ -66,13 +70,13 @@ internal fun TransactionDetail(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             DetailRow(
-                label = "Jenis",
+                label = stringResource(R.string.type),
                 value = row.direction.label(),
                 labelColor = labelColor,
                 valueColor = contentColor
             )
             DetailRow(
-                label = "Rekening",
+                label = stringResource(R.string.account),
                 value = row.accountName,
                 labelColor = labelColor,
                 valueColor = contentColor
@@ -84,7 +88,7 @@ internal fun TransactionDetail(
                 verticalAlignment = Alignment.Top
             ) {
                 Text(
-                    text = "Kategori",
+                    text = stringResource(R.string.category),
                     modifier = Modifier.weight(0.42f),
                     fontSize = 14.sp,
                     color = labelColor
@@ -111,7 +115,7 @@ internal fun TransactionDetail(
             }
 
             DetailRow(
-                label = "Tanggal dan waktu",
+                label = stringResource(R.string.date_time),
                 value = row.localLabel(),
                 labelColor = labelColor,
                 valueColor = contentColor
@@ -119,7 +123,7 @@ internal fun TransactionDetail(
 
             row.note?.let { noteText ->
                 DetailRow(
-                    label = "Catatan",
+                    label = stringResource(R.string.note),
                     value = noteText,
                     labelColor = labelColor,
                     valueColor = contentColor
@@ -128,7 +132,7 @@ internal fun TransactionDetail(
 
             if (row.inclusion != Inclusion.AFTER_REFERENCE) {
                 DetailRow(
-                    label = "Inklusi",
+                    label = stringResource(R.string.inclusion),
                     value = row.inclusion.label(),
                     labelColor = labelColor,
                     valueColor = contentColor
@@ -156,7 +160,7 @@ internal fun TransactionDetail(
                     .height(50.dp)
             ) {
                 Text(
-                    text = "Edit transaksi",
+                    text = stringResource(R.string.edit_entry),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -175,7 +179,7 @@ internal fun TransactionDetail(
                     .height(50.dp)
             ) {
                 Text(
-                    text = "Hapus transaksi",
+                    text = stringResource(R.string.delete_entry),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = deleteTextColor

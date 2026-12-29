@@ -1,5 +1,9 @@
 package com.pocketin.app.feature.transactions
 
+import com.pocketin.app.core.designsystem.icon.CheckMarkIcon
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -25,7 +29,7 @@ internal fun TransactionForm(
     requiresInclusion: Boolean,
     onChange: (Panel.Editor) -> Unit,
     onTimeChange: (LocalDateTime) -> Unit,
-    money: (Long) -> String = { "Rp $it" }
+    money: (Long) -> String
 
 ) {
     val contentColor = MaterialTheme.colorScheme.onSurface
@@ -38,7 +42,7 @@ internal fun TransactionForm(
     }
 
     UnderlineInputField(
-        label = "Nominal (Rp)",
+        label = stringResource(R.string.amount_idr),
         value = draft.amount,
         onValueChange = { onChange(draft.copy(amount = it)) },
         numeric = true,
@@ -49,9 +53,9 @@ internal fun TransactionForm(
 
     val selectedAccount = data.accounts.firstOrNull { it.id == draft.account }
     CustomDropdownField(
-        label = "Rekening",
+        label = stringResource(R.string.account),
         selectedKey = draft.account,
-        selectedText = selectedAccount?.name ?: "Pilih rekening",
+        selectedText = selectedAccount?.name ?: stringResource(R.string.pick_account),
         items = data.accounts,
         keyOf = { it.id },
         onSelect = { account ->
@@ -72,10 +76,10 @@ internal fun TransactionForm(
     val old = data.entries.find { it.id == draft.id && it.categoryId == draft.category }
     val selectedCategoryName = old?.categoryName
         ?: categories.firstOrNull { it.id == draft.category }?.name
-        ?: "Pilih kategori"
+        ?: stringResource(R.string.pick_category)
 
     CustomDropdownField(
-        label = "Kategori",
+        label = stringResource(R.string.category),
         selectedKey = draft.category,
         selectedText = selectedCategoryName,
         items = categories,
@@ -105,7 +109,7 @@ internal fun TransactionForm(
     )
 
     UnderlineInputField(
-        label = "Nama atau catatan (opsional)",
+        label = stringResource(R.string.optional_note),
         value = draft.note,
         onValueChange = { onChange(draft.copy(note = it)) },
         numeric = false,
@@ -119,9 +123,9 @@ internal fun TransactionForm(
     if (requiresInclusion) {
         val inclusionOptions = listOf(Inclusion.INCLUDED, Inclusion.NOT_INCLUDED)
         CustomDropdownField(
-            label = "Apakah transaksi sudah termasuk saldo awal?",
+            label = stringResource(R.string.opening_question),
             selectedKey = draft.inclusion,
-            selectedText = draft.inclusion?.label() ?: "Pilih inklusi",
+            selectedText = draft.inclusion?.label() ?: stringResource(R.string.pick_inclusion),
             items = inclusionOptions,
             keyOf = { it },
             onSelect = { onChange(draft.copy(inclusion = it)) },

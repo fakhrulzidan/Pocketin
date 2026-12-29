@@ -1,5 +1,11 @@
 package com.pocketin.app.feature.home
 
+import com.pocketin.app.core.designsystem.theme.SakuColors
+
+import com.pocketin.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -56,7 +62,7 @@ internal fun HomeScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Transaksi terakhir",
+                    text = stringResource(R.string.recent_entries),
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
@@ -71,7 +77,7 @@ internal fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = "Lihat semua",
+                        text = stringResource(R.string.view_all),
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
                             .clickable(role = Role.Button, onClick = onHistory)
@@ -87,7 +93,7 @@ internal fun HomeScreen(
 
             Spacer(Modifier.height(2.dp))
 
-            MonthSwitcherRow(title = "Arus kas", month = month, onMonthChange = onMonthChange)
+            MonthSwitcherRow(title = stringResource(R.string.cash_flow), month = month, onMonthChange = onMonthChange)
 
             val flow = ledger.projection.months[month] ?: CashFlow(0, 0)
             val incomeText = formatSignedAmount(
@@ -119,24 +125,24 @@ internal fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     CashFlowTile(
-                        label = "Pemasukan",
+                        label = stringResource(R.string.income),
                         value = incomeText,
                         isIncome = true,
                         modifier = Modifier.weight(1f),
-                        backgroundColor = if (dark) Color(0xFF1E4940) else Color(0xFFD3F0DC),
+                        backgroundColor = if (dark) SakuColors.IncomeDarkTile else SakuColors.IncomeLightTile,
                         borderColor = if (dark) Color.White.copy(alpha = 0.06f) else Color.Transparent,
-                        labelColor = if (dark) Color(0xFF8BE0BE) else Color(0xFF1F6649),
-                        valueColor = if (dark) Color(0xFF8DF2C8) else Color(0xFF124A33)
+                        labelColor = if (dark) SakuColors.IncomeDarkLabel else SakuColors.IncomeLabel,
+                        valueColor = if (dark) SakuColors.IncomeDarkValue else SakuColors.IncomeLightValue
                     )
                     CashFlowTile(
-                        label = "Pengeluaran",
+                        label = stringResource(R.string.expense),
                         value = expenseText,
                         isIncome = false,
                         modifier = Modifier.weight(1f),
-                        backgroundColor = if (dark) Color(0xFF473760) else Color(0xFFECE3FD),
+                        backgroundColor = if (dark) SakuColors.ExpenseDarkTile else SakuColors.ExpenseLightTile,
                         borderColor = if (dark) Color.White.copy(alpha = 0.06f) else Color.Transparent,
-                        labelColor = if (dark) Color(0xFFD8B8CF) else Color(0xFF6B3E70),
-                        valueColor = if (dark) Color(0xFFF5B2BF) else Color(0xFF4E2354)
+                        labelColor = if (dark) SakuColors.ExpenseDarkLabel else SakuColors.ExpenseLightLabel,
+                        valueColor = if (dark) SakuColors.ExpenseRowInk else SakuColors.ExpenseInk
                     )
                 }
 
@@ -148,7 +154,7 @@ internal fun HomeScreen(
                         bottomStart = 20.dp,
                         bottomEnd = 20.dp
                     ),
-                    color = if (dark) Color(0xFF2B4B9F) else Color(0xFF254EAF),
+                    color = if (dark) SakuColors.NetDarkTile else SakuColors.NetTile,
                     contentColor = Color.White
                 ) {
                     Row(
@@ -159,7 +165,7 @@ internal fun HomeScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "Arus kas bersih",
+                            text = stringResource(R.string.net_cash_flow),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Normal,
                             color = Color.White.copy(alpha = 0.9f)

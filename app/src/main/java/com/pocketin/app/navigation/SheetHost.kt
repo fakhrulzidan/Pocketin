@@ -1,12 +1,20 @@
 package com.pocketin.app.navigation
 
+import com.pocketin.app.core.ui.state.resolve
+
+import com.pocketin.app.core.designsystem.icon.CloseCrossIcon
+
+
+import com.pocketin.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import com.pocketin.app.feature.transactions.TransactionDetail
 import com.pocketin.app.feature.transactions.TransactionForm
 import com.pocketin.app.core.domain.model.Entry
 import java.time.LocalDateTime
 import com.pocketin.app.presentation.SheetUiState
 import com.pocketin.app.presentation.Panel
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -16,9 +24,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -88,13 +94,13 @@ internal fun SheetHost(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 val title = when (panel) {
-                    is Panel.AccountForm -> "Buat rekening"
-                    is Panel.Editor -> if (panel.id == null) "Catat transaksi" else "Edit transaksi"
+                    is Panel.AccountForm -> stringResource(R.string.create_account)
+                    is Panel.Editor -> if (panel.id == null) stringResource(R.string.record_entry) else stringResource(R.string.edit_entry)
                     is Panel.Detail -> ledger.entries.firstOrNull { it.id == panel.id }
-                        ?.let { it.note ?: it.categoryName } ?: "Detail transaksi"
+                        ?.let { it.note ?: it.categoryName } ?: stringResource(R.string.entry_detail)
 
                     is Panel.AccountDetail -> ledger.accounts.firstOrNull { it.id == panel.id }?.name
-                        ?: "Detail rekening"
+                        ?: stringResource(R.string.account_detail)
                 }
 
                 // Header judul + tombol tutup ikon X
@@ -154,7 +160,7 @@ internal fun SheetHost(
                 }
 
                 state.error?.let {
-                    Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+                    Text(it.resolve(), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
                 }
 
                 if (panel is Panel.AccountForm || panel is Panel.Editor || state.uncertain) {
@@ -175,9 +181,9 @@ internal fun SheetHost(
                             modifier = Modifier.heightIn(min = 48.dp)
                         ) {
                             Text(
-                                text = if (state.busy) "Menyimpan…"
-                                else if (state.uncertain) "Periksa status simpan"
-                                else "Simpan",
+                                text = if (state.busy) stringResource(R.string.saving)
+                                else if (state.uncertain) stringResource(R.string.check_save)
+                                else stringResource(R.string.save),
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -191,26 +197,4 @@ internal fun SheetHost(
     }
 
     SheetDialogs(discard, delete, { discard = false }, onClose, { delete = false }, onSave)
-}
-
-@Composable
-private fun CloseCrossIcon(color: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier) {
-        val strokeWidth = size.width * 0.12f
-        val pad = size.width * 0.1f
-        drawLine(
-            color = color,
-            start = Offset(pad, pad),
-            end = Offset(size.width - pad, size.height - pad),
-            strokeWidth = strokeWidth,
-            cap = StrokeCap.Round
-        )
-        drawLine(
-            color = color,
-            start = Offset(size.width - pad, pad),
-            end = Offset(pad, size.height - pad),
-            strokeWidth = strokeWidth,
-            cap = StrokeCap.Round
-        )
-    }
 }

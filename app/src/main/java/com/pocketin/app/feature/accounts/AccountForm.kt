@@ -1,12 +1,18 @@
 package com.pocketin.app.feature.accounts
 
+import com.pocketin.app.core.designsystem.icon.CheckMarkIcon
+
+
+import com.pocketin.app.core.designsystem.theme.SakuColors
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.runtime.Composable
 import androidx.compose.material3.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -19,11 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -56,7 +58,7 @@ internal fun AccountForm(
     ) {
         // 1. Jenis rekening (Outlined custom dropdown)
         AccountKindDropdown(
-            label = "Jenis rekening",
+            label = stringResource(R.string.account_type),
             selectedKind = panel.kind,
             onSelect = { onChange(panel.copy(kind = it)) },
             textColor = contentColor,
@@ -67,7 +69,7 @@ internal fun AccountForm(
 
         // 2. Nama rekening
         AccountOutlinedField(
-            label = "Nama rekening",
+            label = stringResource(R.string.account_name),
             value = panel.name,
             onValueChange = { onChange(panel.copy(name = it)) },
             numeric = false,
@@ -80,7 +82,7 @@ internal fun AccountForm(
         // 3. Saldo awal (Rp) + Helper text
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             AccountOutlinedField(
-                label = "Saldo awal (Rp)",
+                label = stringResource(R.string.opening_idr),
                 value = panel.opening,
                 onValueChange = { onChange(panel.copy(opening = it)) },
                 numeric = true,
@@ -90,7 +92,7 @@ internal fun AccountForm(
                 cursorColor = primaryColor
             )
             Text(
-                text = "Saldo saat mulai mencatat. Rp0 boleh diisi. Saldo awal tidak dihitung sebagai pemasukan.",
+                text = stringResource(R.string.opening_hint),
                 fontSize = 13.sp,
                 lineHeight = 18.sp,
                 color = mutedColor
@@ -171,9 +173,9 @@ private fun AccountKindDropdown(
         label = "accountKindChevron"
     )
 
-    val popupBg = Color(0xFF2C2847)
-    val popupBorder = Color(0xFF4C559A)
-    val selectedRowBg = Color(0xFF403B63)
+    val popupBg = SakuColors.PickerSurface
+    val popupBorder = SakuColors.PickerBorder
+    val selectedRowBg = SakuColors.PickerSelected
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -210,7 +212,7 @@ private fun AccountKindDropdown(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = selectedKind?.label() ?: "Pilih jenis rekening",
+                    text = selectedKind?.label() ?: stringResource(R.string.pick_account_type),
                     modifier = Modifier.weight(1f),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -254,9 +256,9 @@ private fun AccountKindDropdown(
                             AccountKind.entries.forEach { kind ->
                                 val isSelected = kind == selectedKind
                                 val badgeBg = when (kind) {
-                                    AccountKind.BANK -> Color(0xFFFBE5A1)
-                                    AccountKind.CASH -> Color(0xFFBFEAD8)
-                                    else -> Color(0xFFF6C7D4)
+                                    AccountKind.BANK -> SakuColors.WalletPaper
+                                    AccountKind.CASH -> SakuColors.CashBadge
+                                    else -> SakuColors.WalletBadge
                                 }
                                 val iconRes = when (kind) {
                                     AccountKind.BANK -> R.drawable.saku_landmark
@@ -284,7 +286,7 @@ private fun AccountKindDropdown(
                                         contentAlignment = Alignment.Center
                                     ) {
                                         CompositionLocalProvider(
-                                            LocalContentColor provides Color(0xFF2E2844)
+                                            LocalContentColor provides SakuColors.WalletInk
                                         ) {
                                             Box(
                                                 Modifier.size(18.dp),
@@ -306,7 +308,7 @@ private fun AccountKindDropdown(
                                     )
 
                                     if (isSelected) {
-                                        AccountCheckIcon(
+                                        CheckMarkIcon(
                                             color = textColor,
                                             modifier = Modifier.size(16.dp)
                                         )
@@ -318,23 +320,5 @@ private fun AccountKindDropdown(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun AccountCheckIcon(color: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier) {
-        val w = size.width
-        val h = size.height
-        val path = Path().apply {
-            moveTo(w * 0.16f, h * 0.52f)
-            lineTo(w * 0.40f, h * 0.76f)
-            lineTo(w * 0.84f, h * 0.24f)
-        }
-        drawPath(
-            path = path,
-            color = color,
-            style = Stroke(width = w * 0.13f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        )
     }
 }

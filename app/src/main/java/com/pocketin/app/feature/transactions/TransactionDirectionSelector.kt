@@ -1,5 +1,7 @@
 package com.pocketin.app.feature.transactions
 
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,7 +27,7 @@ internal fun TransactionDirectionSelector(selectedDirection: Direction, onSelect
     val onPrimaryColor = MaterialTheme.colorScheme.onPrimary
     val unselectedBg = contentColor.copy(alpha = 0.06f)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        FormFieldLabel("Jenis transaksi")
+        FormFieldLabel(stringResource(R.string.entry_type))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)

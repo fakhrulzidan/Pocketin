@@ -1,5 +1,7 @@
 package com.pocketin.app.feature.transactions
 
+import com.pocketin.app.core.designsystem.theme.SakuColors
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,9 +22,9 @@ import com.pocketin.app.core.designsystem.icon.Glyph
 @Composable
 internal fun AccountOption(account: Account, isSelected: Boolean, contentColor: Color, balance: Long, money: (Long) -> String) {
     val badgeBg = when (account.kind) {
-        AccountKind.BANK -> Color(0xFFFBE5A1)
-        AccountKind.CASH -> Color(0xFFBFEAD8)
-        else -> Color(0xFFF6C7D4)
+        AccountKind.BANK -> SakuColors.WalletPaper
+        AccountKind.CASH -> SakuColors.CashBadge
+        else -> SakuColors.WalletBadge
     }
     val iconRes = when (account.kind) {
         AccountKind.BANK -> R.drawable.saku_landmark
@@ -41,7 +43,7 @@ internal fun AccountOption(account: Account, isSelected: Boolean, contentColor: 
                 .background(badgeBg, RoundedCornerShape(10.dp)),
             contentAlignment = Alignment.Center
         ) {
-            CompositionLocalProvider(LocalContentColor provides Color(0xFF2E2844)) {
+            CompositionLocalProvider(LocalContentColor provides SakuColors.WalletInk) {
                 Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
                     Glyph(iconRes)
                 }

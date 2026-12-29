@@ -1,5 +1,7 @@
 package com.pocketin.app.feature.transactions
 
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -27,7 +29,7 @@ internal fun TransactionDateTimeFields(
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         UnderlinePickerField(
-            label = "Tanggal",
+            label = stringResource(R.string.date),
             value = dateText,
             trailingIconRes = R.drawable.saku_calendar,
             textColor = textColor,
@@ -38,7 +40,7 @@ internal fun TransactionDateTimeFields(
         )
 
         UnderlinePickerField(
-            label = "Waktu",
+            label = stringResource(R.string.time),
             value = timeText,
             trailingIconRes = R.drawable.saku_clock,
             textColor = textColor,
