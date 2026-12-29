@@ -163,7 +163,7 @@ class CoreFlowTest {
         val snapshot = data()
         val model = androidx.lifecycle.ViewModelProvider(ui.activity)[SheetViewModel::class.java]
         ui.runOnIdle {
-            model.editor()
+            model.editor(snapshot)
             val draft = model.uiState.value.panel as Panel.Editor
             model.change(draft.copy(account = snapshot.accounts.first().id,
                 category = snapshot.categories.single { it.name == "Makanan" }.id,

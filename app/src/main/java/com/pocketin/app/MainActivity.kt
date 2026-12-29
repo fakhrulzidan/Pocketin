@@ -9,6 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.key
 import com.pocketin.app.feature.settings.SettingsViewModel
+import com.pocketin.app.feature.accounts.AccountFormViewModel
 import com.pocketin.app.navigation.PocketinApp
 import com.pocketin.app.presentation.LedgerViewModel
 import com.pocketin.app.presentation.SheetViewModel
@@ -24,9 +25,14 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private val accountForm by viewModels<AccountFormViewModel> {
+        val app = application as PocketinApplication
+        viewModelFactory { initializer { AccountFormViewModel(createSavedStateHandle(), app.ledger, app.ledger, app.ledger) } }
+    }
+
     private val sheets by viewModels<SheetViewModel> {
         val app = application as PocketinApplication
-        viewModelFactory { initializer { SheetViewModel(app.ledger, app.engine, ledger) } }
+        viewModelFactory { initializer { SheetViewModel(app.ledger, app.engine, accountForm, onCommitted = ledger::publishCommitted) } }
     }
 
     private val home by viewModels<HomeViewModel> {

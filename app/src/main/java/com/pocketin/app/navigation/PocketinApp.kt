@@ -266,13 +266,13 @@ internal fun PocketinApp(
                             selectedTab = tab,
                             dark = dark,
                             onSelectTab = ::select,
-                            onCatatClick = { sheets.editor() }
+                            onCatatClick = { sheets.editor(ledger) }
                         )
                     }
                 }
             }
         }
-        key(sheetState.panel?.javaClass) { SheetHost(sheetState, ledger, money, sheets::close, sheets::change, { sheets.editor(it) },
-            sheets::save, sheets::requiresInclusion, sheets::changeTime) }
+        key(sheetState.panel?.javaClass) { SheetHost(sheetState, ledger, money, sheets::close, sheets::change, { sheets.editor(ledger, it) },
+            sheets::save, { sheets.requiresInclusion(ledger, it) }, { draft, time -> sheets.changeTime(ledger, draft, time) }) }
     }
 }

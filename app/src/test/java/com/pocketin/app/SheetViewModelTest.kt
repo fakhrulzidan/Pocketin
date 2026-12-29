@@ -7,6 +7,8 @@ import com.pocketin.app.core.domain.repository.CategoryRepository
 import com.pocketin.app.core.domain.repository.LedgerRepository
 import com.pocketin.app.core.ui.state.UiText
 import com.pocketin.app.presentation.*
+import androidx.lifecycle.SavedStateHandle
+import com.pocketin.app.feature.accounts.AccountFormViewModel
 import java.time.*
 import java.util.UUID
 import kotlinx.coroutines.*
@@ -87,13 +89,33 @@ class SheetViewModelTest {
         assertEquals(listOf(action), repo.writes)
     }
 
+    @Test fun accountDraftAndUncertainUuidRestoreFromSavedState() = Fixture().run {
+        val handle = SavedStateHandle()
+        val initial = com.pocketin.app.feature.accounts.AccountDraft(false, AccountKind.CASH, "Tunai", "100")
+        val form = AccountFormViewModel(handle, repo, repo, repo, scope)
+        form.open(initial)
+        form.change(initial.copy(opening = "500"))
+        repo.write = { error("write outcome unknown") }
+        form.save { _, _, _ -> fail("Write should be uncertain") }
+
+        val restored = AccountFormViewModel(SavedStateHandle(handle.keys().associateWith { handle.get<Any>(it) }),
+            repo, repo, repo, scope)
+        assertEquals("500", restored.uiState.value.draft?.opening)
+        assertTrue(restored.uiState.value.dirty)
+        assertTrue(restored.uiState.value.uncertain)
+        repo.lookup = { null }
+        restored.save { _, _, _ -> fail("No committed result") }
+        assertEquals(repo.writes, repo.lookups)
+        assertFalse(restored.uiState.value.uncertain)
+    }
+
     private class Fixture {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         val repo = FakeLedger()
         val draft = Panel.AccountForm(false, AccountKind.CASH, "Tunai", "100")
         val model = SheetViewModel(
             repo, TransactionEngine(Clock.systemUTC()),
-            LedgerViewModel(repo, flowOf(UserPreferences(Theme.SYSTEM, false)), scope), scope
+            AccountFormViewModel(SavedStateHandle(), repo, repo, repo, scope), scope
         ).also { it.open(draft) }
         val state get() = model.uiState.value
 
