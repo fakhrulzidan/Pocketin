@@ -1,6 +1,7 @@
 package com.pocketin.app.feature.accounts
 
 import com.pocketin.app.core.designsystem.icon.CheckMarkIcon
+import com.pocketin.app.core.designsystem.component.CustomDropdownField
 
 
 import com.pocketin.app.core.designsystem.theme.SakuColors
@@ -11,11 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.material3.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.unit.dp
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -23,18 +21,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
 import com.pocketin.app.R
 import com.pocketin.app.core.domain.model.AccountKind
 import com.pocketin.app.core.designsystem.icon.Glyph
@@ -56,15 +48,71 @@ internal fun AccountForm(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // 1. Jenis rekening (Outlined custom dropdown)
-        AccountKindDropdown(
+        CustomDropdownField(
             label = stringResource(R.string.account_type),
-            selectedKind = panel.kind,
+            selectedKey = panel.kind,
+            selectedText = panel.kind?.label() ?: stringResource(R.string.pick_account_type),
+            items = AccountKind.entries,
+            keyOf = { it },
             onSelect = { onChange(panel.copy(kind = it)) },
             textColor = contentColor,
-            fieldBg = fieldBg,
-            fieldBorder = fieldBorder,
-            accentColor = primaryColor
-        )
+            dividerColor = fieldBorder,
+            accentColor = primaryColor,
+            iconColor = mutedColor,
+            outlined = true,
+            outlinedBackground = fieldBg,
+        ) { kind, isSelected ->
+            val badgeBg = when (kind) {
+                AccountKind.BANK -> SakuColors.WalletPaper
+                AccountKind.CASH -> SakuColors.CashBadge
+                else -> SakuColors.WalletBadge
+            }
+            val iconRes = when (kind) {
+                AccountKind.BANK -> R.drawable.saku_landmark
+                AccountKind.CASH -> R.drawable.saku_banknote
+                else -> R.drawable.saku_wallet
+            }
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .background(badgeBg, RoundedCornerShape(10.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CompositionLocalProvider(
+                        LocalContentColor provides SakuColors.WalletInk
+                    ) {
+                        Box(
+                            Modifier.size(18.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Glyph(iconRes)
+                        }
+                    }
+                }
+
+                Text(
+                    text = kind.label(),
+                    modifier = Modifier.weight(1f),
+                    fontSize = 14.sp,
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                    color = contentColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                if (isSelected) {
+                    CheckMarkIcon(
+                        color = contentColor,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
+        }
 
         // 2. Nama rekening
         AccountOutlinedField(
@@ -101,7 +149,7 @@ internal fun AccountForm(
 }
 
 @Composable
-private fun AccountOutlinedField(
+internal fun AccountOutlinedField(
     label: String,
     value: String,
     onValueChange: (String) -> Unit,
@@ -148,176 +196,6 @@ private fun AccountOutlinedField(
                 cursorBrush = SolidColor(cursorColor),
                 modifier = Modifier.fillMaxWidth()
             )
-        }
-    }
-}
-
-@Composable
-private fun AccountKindDropdown(
-    label: String,
-    selectedKind: AccountKind?,
-    onSelect: (AccountKind) -> Unit,
-    textColor: Color,
-    fieldBg: Color,
-    fieldBorder: Color,
-    accentColor: Color
-) {
-    var expanded by remember { mutableStateOf(false) }
-    var triggerWidthPx by remember { mutableIntStateOf(0) }
-    var triggerHeightPx by remember { mutableIntStateOf(0) }
-    val density = LocalDensity.current
-
-    val chevronRotation by animateFloatAsState(
-        targetValue = if (expanded) 180f else 0f,
-        label = "accountKindChevron"
-    )
-
-    val popupBg = SakuColors.PickerSurface
-    val popupBorder = SakuColors.PickerBorder
-    val selectedRowBg = SakuColors.PickerSelected
-
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Text(
-            text = label,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-            color = textColor
-        )
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .onGloballyPositioned { coords ->
-                    triggerWidthPx = coords.size.width
-                    triggerHeightPx = coords.size.height
-                }
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(fieldBg)
-                    .border(
-                        width = 1.dp,
-                        color = if (expanded) accentColor else fieldBorder,
-                        shape = RoundedCornerShape(12.dp)
-                    )
-                    .clickable { expanded = !expanded }
-                    .padding(horizontal = 14.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = selectedKind?.label() ?: stringResource(R.string.pick_account_type),
-                    modifier = Modifier.weight(1f),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = textColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                CompositionLocalProvider(LocalContentColor provides textColor.copy(alpha = 0.78f)) {
-                    Box(
-                        modifier = Modifier
-                            .size(16.dp)
-                            .rotate(chevronRotation),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Glyph(R.drawable.saku_chevron_down)
-                    }
-                }
-            }
-
-            if (expanded) {
-                val gapPx = with(density) { 8.dp.roundToPx() }
-                Popup(
-                    alignment = Alignment.TopStart,
-                    offset = IntOffset(0, triggerHeightPx + gapPx),
-                    onDismissRequest = { expanded = false },
-                    properties = PopupProperties(focusable = true)
-                ) {
-                    Surface(
-                        modifier = Modifier.width(with(density) { triggerWidthPx.toDp() }),
-                        shape = RoundedCornerShape(16.dp),
-                        color = popupBg,
-                        border = BorderStroke(1.dp, popupBorder),
-                        shadowElevation = 14.dp
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            AccountKind.entries.forEach { kind ->
-                                val isSelected = kind == selectedKind
-                                val badgeBg = when (kind) {
-                                    AccountKind.BANK -> SakuColors.WalletPaper
-                                    AccountKind.CASH -> SakuColors.CashBadge
-                                    else -> SakuColors.WalletBadge
-                                }
-                                val iconRes = when (kind) {
-                                    AccountKind.BANK -> R.drawable.saku_landmark
-                                    AccountKind.CASH -> R.drawable.saku_banknote
-                                    else -> R.drawable.saku_wallet
-                                }
-
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(if (isSelected) selectedRowBg else Color.Transparent)
-                                        .clickable {
-                                            expanded = false
-                                            onSelect(kind)
-                                        }
-                                        .padding(horizontal = 10.dp, vertical = 10.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(34.dp)
-                                            .background(badgeBg, RoundedCornerShape(10.dp)),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        CompositionLocalProvider(
-                                            LocalContentColor provides SakuColors.WalletInk
-                                        ) {
-                                            Box(
-                                                Modifier.size(18.dp),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Glyph(iconRes)
-                                            }
-                                        }
-                                    }
-
-                                    Text(
-                                        text = kind.label(),
-                                        modifier = Modifier.weight(1f),
-                                        fontSize = 14.sp,
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
-                                        color = textColor,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-
-                                    if (isSelected) {
-                                        CheckMarkIcon(
-                                            color = textColor,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
         }
     }
 }

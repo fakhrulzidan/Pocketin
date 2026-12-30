@@ -1,4 +1,6 @@
-package com.pocketin.app.feature.transactions
+package com.pocketin.app.feature.transactions.detail
+
+import com.pocketin.app.core.ui.format.categoryIconResource
 
 import com.pocketin.app.core.designsystem.theme.SakuColors
 
@@ -30,7 +32,8 @@ internal fun TransactionDetail(
     money: (Long) -> String,
     enabled: Boolean,
     onEdit: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    hidden: Boolean,
 ) {
     val contentColor = MaterialTheme.colorScheme.onSurface
     val labelColor = contentColor.copy(alpha = 0.72f)
@@ -40,17 +43,9 @@ internal fun TransactionDetail(
     val deleteBorderColor = contentColor.copy(alpha = 0.35f)
 
     val isIncome = row.direction == Direction.INCOME
-    val sign = if (isIncome) "+" else "−"
+    val sign = if (hidden) "" else if (isIncome) "+" else "−"
 
-    val categoryIcon = when (row.categoryIcon) {
-        "utensils" -> R.drawable.saku_utensils
-        "bus" -> R.drawable.saku_bus
-        "shopping_bag" -> R.drawable.saku_shopping_bag
-        "briefcase" -> R.drawable.saku_briefcase
-        "gift" -> R.drawable.saku_gift
-        "banknote" -> R.drawable.saku_banknote
-        else -> R.drawable.saku_tag
-    }
+    val categoryIcon = categoryIconResource(row.categoryIcon)
 
     Column(
         modifier = Modifier.fillMaxWidth(),

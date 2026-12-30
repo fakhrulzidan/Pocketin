@@ -1,5 +1,7 @@
 package com.pocketin.app.core.ui.component
 
+import com.pocketin.app.core.ui.format.categoryIconResource
+
 import com.pocketin.app.core.designsystem.theme.SakuColors
 
 import androidx.compose.ui.res.stringResource
@@ -50,15 +52,7 @@ internal fun Entries(
 
     Column(modifier = Modifier.fillMaxWidth()) {
         rows.forEachIndexed { index, row ->
-            val icon = when (row.categoryIcon) {
-                "utensils" -> R.drawable.saku_utensils
-                "bus" -> R.drawable.saku_bus
-                "shopping_bag" -> R.drawable.saku_shopping_bag
-                "briefcase" -> R.drawable.saku_briefcase
-                "gift" -> R.drawable.saku_gift
-                "banknote" -> R.drawable.saku_banknote
-                else -> R.drawable.saku_tag
-            }
+            val icon = categoryIconResource(row.categoryIcon)
 
             val isIncome = row.direction == Direction.INCOME
             val amountColor = if (isIncome) SakuColors.IncomeRowInk else SakuColors.ExpenseRowInk

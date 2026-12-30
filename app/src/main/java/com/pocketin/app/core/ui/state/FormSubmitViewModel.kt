@@ -95,7 +95,7 @@ abstract class FormSubmitViewModel<D : Serializable>(
                     publish()
                     throw error
                 }
-                val known = if (checking || state.value.uncertain) null else submitError(error)
+                val known = if (checking || state.value.uncertain) null else failureMessage(error)
                 if (known != null) persist(form.copy(requiresCheck = false))
                 publish(error = known ?: UiText.Resource(
                     if (checking) R.string.error_save_unknown else R.string.error_check_save
@@ -107,6 +107,8 @@ abstract class FormSubmitViewModel<D : Serializable>(
             onSuccess(form.draft, outcome.first, outcome.second)
         }
     }
+
+    protected open fun failureMessage(error: Exception): UiText? = submitError(error)
 
     protected abstract suspend fun write(action: UUID, draft: D): Long
 }

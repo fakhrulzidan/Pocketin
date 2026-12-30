@@ -13,6 +13,20 @@ class SettingsViewModel(private val preferences: PreferencesRepository) : ViewMo
     private val saveError = MutableStateFlow(false)
     val themeSaveError = saveError.asStateFlow()
 
+    private val hiddenError = MutableStateFlow(false)
+    val privacySaveError = hiddenError.asStateFlow()
+
+    fun setHidden(hidden: Boolean) {
+        viewModelScope.launch {
+            try {
+                preferences.setHidden(hidden)
+                hiddenError.value = false
+            } catch (e: IOException) {
+                hiddenError.value = true
+            }
+        }
+    }
+
     fun selectTheme(theme: Theme) {
         viewModelScope.launch {
             try {

@@ -1,6 +1,6 @@
-package com.pocketin.app.feature.transactions
+package com.pocketin.app.feature.transactions.form
 
-import com.pocketin.app.core.designsystem.icon.PickerChevron
+import com.pocketin.app.core.designsystem.component.BottomSheetBase
 
 
 import com.pocketin.app.R
@@ -23,13 +23,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.pocketin.app.core.ui.format.label
+import com.pocketin.app.core.designsystem.icon.Glyph
 import java.time.LocalDate
 import java.time.YearMonth
 import java.util.Locale
 
 private val idLocale = Locale("id", "ID")
-private val dayHeaders = intArrayOf(R.string.weekday_mon, R.string.weekday_tue, R.string.weekday_wed, R.string.weekday_thu, R.string.weekday_fri, R.string.weekday_sat, R.string.weekday_sun)
+private val dayHeaders = intArrayOf(
+    R.string.weekday_mon,
+    R.string.weekday_tue,
+    R.string.weekday_wed,
+    R.string.weekday_thu,
+    R.string.weekday_fri,
+    R.string.weekday_sat,
+    R.string.weekday_sun
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,9 +63,10 @@ internal fun DatePickerBottomSheet(
 
     val monthLabel = displayMonth.month.getDisplayName(java.time.format.TextStyle.FULL, idLocale)
         .replaceFirstChar { if (it.isLowerCase()) it.titlecase(idLocale) else it.toString() }
-    val shortMonthSelected = tempDate.month.getDisplayName(java.time.format.TextStyle.SHORT, idLocale)
-        .replace(".", "")
-        .replaceFirstChar { if (it.isLowerCase()) it.titlecase(idLocale) else it.toString() }
+    val shortMonthSelected =
+        tempDate.month.getDisplayName(java.time.format.TextStyle.SHORT, idLocale)
+            .replace(".", "")
+            .replaceFirstChar { if (it.isLowerCase()) it.titlecase(idLocale) else it.toString() }
 
     val shortcuts = listOf(
         stringResource(R.string.today) to maxDate,
@@ -65,13 +74,11 @@ internal fun DatePickerBottomSheet(
         stringResource(R.string.two_days_ago) to maxDate.minusDays(2)
     )
 
-    ModalBottomSheet(
+    BottomSheetBase(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         containerColor = containerColor,
         contentColor = contentColor,
-        dragHandle = null
     ) {
         Column(
             modifier = Modifier
@@ -126,7 +133,11 @@ internal fun DatePickerBottomSheet(
                         .clickable { displayMonth = displayMonth.minusMonths(1) },
                     contentAlignment = Alignment.Center
                 ) {
-                    PickerChevron(isLeft = true, color = contentColor, modifier = Modifier.size(12.dp))
+                    CompositionLocalProvider(LocalContentColor provides contentColor.copy(1f)) {
+                        Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
+                            Glyph(R.drawable.saku_chevron_left)
+                        }
+                    }
                 }
 
                 Text(
@@ -146,11 +157,11 @@ internal fun DatePickerBottomSheet(
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    PickerChevron(
-                        isLeft = false,
-                        color = contentColor.copy(alpha = if (canGoNextMonth) 1f else 0.25f),
-                        modifier = Modifier.size(12.dp)
-                    )
+                    CompositionLocalProvider(LocalContentColor provides contentColor.copy(alpha = if (canGoNextMonth) 1f else 0.25f)) {
+                        Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
+                            Glyph(R.drawable.saku_chevron_right)
+                        }
+                    }
                 }
             }
 
@@ -241,7 +252,11 @@ internal fun DatePickerBottomSheet(
                     .height(50.dp)
             ) {
                 Text(
-                    text = stringResource(R.string.confirm_date, tempDate.dayOfMonth, shortMonthSelected),
+                    text = stringResource(
+                        R.string.confirm_date,
+                        tempDate.dayOfMonth,
+                        shortMonthSelected
+                    ),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
                 )

@@ -1,9 +1,7 @@
 package com.pocketin.app.feature.accounts
 
 import com.pocketin.app.R
-
 import androidx.compose.ui.res.stringResource
-
 import androidx.compose.runtime.Composable
 import androidx.compose.material3.*
 import androidx.compose.foundation.layout.*

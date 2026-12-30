@@ -30,6 +30,7 @@ internal class RoomCategoryRepository(db: LedgerDatabase, private val engine: Tr
         }
 
     override suspend fun deleteCategory(action: UUID, id: Long) = commit.run(action, "deleteCategory") {
+        if (dao.categoryInUse(id)) throw CategoryInUseException()
         dao.delete(dao.categories().map { it.toDomain() }.single { it.id == id }.toEntity())
         id
     }

@@ -1,6 +1,4 @@
-package com.pocketin.app.feature.transactions
-
-import com.pocketin.app.core.designsystem.icon.CheckMarkIcon
+package com.pocketin.app.feature.transactions.form
 
 import com.pocketin.app.core.designsystem.theme.SakuColors
 
@@ -17,18 +15,28 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pocketin.app.R
-import com.pocketin.app.core.domain.model.Category
+import com.pocketin.app.core.domain.model.Account
+import com.pocketin.app.core.domain.model.AccountKind
 import com.pocketin.app.core.designsystem.icon.Glyph
 
 @Composable
-internal fun CategoryOption(category: Category, isSelected: Boolean, contentColor: Color) {
-    val palette = listOf(
-        SakuColors.CategoryPeach, // peach
-        SakuColors.CategoryBlue, // biru muda
-        SakuColors.WalletBadge, // pink muda
-        SakuColors.CategoryLavender  // lavender muda
-    )
-    val badgeBg = palette[kotlin.math.abs(category.name.hashCode()) % palette.size]
+internal fun AccountOption(
+    account: Account,
+    isSelected: Boolean,
+    contentColor: Color,
+    balance: Long,
+    money: (Long) -> String
+) {
+    val badgeBg = when (account.kind) {
+        AccountKind.BANK -> SakuColors.WalletPaper
+        AccountKind.CASH -> SakuColors.CashBadge
+        else -> SakuColors.WalletBadge
+    }
+    val iconRes = when (account.kind) {
+        AccountKind.BANK -> R.drawable.saku_landmark
+        AccountKind.CASH -> R.drawable.saku_banknote
+        else -> R.drawable.saku_wallet
+    }
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -43,12 +51,12 @@ internal fun CategoryOption(category: Category, isSelected: Boolean, contentColo
         ) {
             CompositionLocalProvider(LocalContentColor provides SakuColors.WalletInk) {
                 Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
-                    Glyph(R.drawable.saku_tag)
+                    Glyph(iconRes)
                 }
             }
         }
         Text(
-            text = category.name,
+            text = account.name,
             modifier = Modifier.weight(1f),
             fontSize = 14.sp,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
@@ -56,11 +64,11 @@ internal fun CategoryOption(category: Category, isSelected: Boolean, contentColo
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-        if (isSelected) {
-            CheckMarkIcon(
-                color = contentColor,
-                modifier = Modifier.size(16.dp)
-            )
-        }
+        Text(
+            text = money(balance),
+            fontSize = 13.sp,
+            color = contentColor.copy(alpha = 0.78f),
+            maxLines = 1
+        )
     }
 }

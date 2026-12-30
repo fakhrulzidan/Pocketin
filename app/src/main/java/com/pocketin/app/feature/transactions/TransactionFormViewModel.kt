@@ -33,7 +33,10 @@ class TransactionFormViewModel(
 ) : FormSubmitViewModel<TransactionDraft>(handle, reader, lookup, scope) {
     private val editor = TransactionDraftEditor(engine)
 
-    fun open(snapshot: LedgerSnapshot, row: Entry?) = open(editor.open(snapshot, row))
+    fun open(snapshot: LedgerSnapshot, row: Entry?, initialDirection: Direction? = null) {
+        val draft = editor.open(snapshot, row)
+        open(if (row == null && initialDirection != null) draft.copy(direction = initialDirection) else draft)
+    }
 
     fun requiresInclusion(snapshot: LedgerSnapshot, draft: TransactionDraft) =
         editor.requiresInclusion(snapshot, draft)

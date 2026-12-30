@@ -1,8 +1,11 @@
-package com.pocketin.app.feature.transactions
+package com.pocketin.app.core.ui.component
+
+import com.pocketin.app.core.designsystem.component.FormFieldLabel
 
 import androidx.compose.ui.res.stringResource
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -21,15 +24,20 @@ import com.pocketin.app.core.designsystem.icon.Glyph
 import com.pocketin.app.core.ui.format.label
 
 @Composable
-internal fun TransactionDirectionSelector(selectedDirection: Direction, onSelect: (Direction) -> Unit) {
+internal fun TransactionDirectionSelector(
+    selectedDirection: Direction,
+    label: String = stringResource(R.string.entry_type),
+    enabled: Boolean = true,
+    onSelect: (Direction) -> Unit,
+) {
     val contentColor = MaterialTheme.colorScheme.onSurface
     val primaryColor = MaterialTheme.colorScheme.primary
     val onPrimaryColor = MaterialTheme.colorScheme.onPrimary
     val unselectedBg = contentColor.copy(alpha = 0.06f)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        FormFieldLabel(stringResource(R.string.entry_type))
+        FormFieldLabel(label)
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             listOf(Direction.EXPENSE, Direction.INCOME).forEach { direction ->
@@ -46,7 +54,7 @@ internal fun TransactionDirectionSelector(selectedDirection: Direction, onSelect
                         .weight(1f)
                         .height(48.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .clickable(role = Role.RadioButton) {
+                        .selectable(selected = selected, enabled = enabled, role = Role.RadioButton) {
                             if (direction != selectedDirection) {
                                 onSelect(direction)
                             }

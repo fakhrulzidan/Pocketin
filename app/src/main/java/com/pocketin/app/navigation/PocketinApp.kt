@@ -1,16 +1,12 @@
 package com.pocketin.app.navigation
 
-import com.pocketin.app.core.ui.state.resolve
 
-import com.pocketin.app.core.designsystem.theme.SakuColors
 
 import androidx.compose.ui.res.stringResource
 
 import com.pocketin.app.core.ui.format.formatRupiah
 
 import android.app.Activity
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
@@ -18,25 +14,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.navigation.compose.*
 import com.pocketin.app.R
-import com.pocketin.app.feature.accounts.AccountDraft
-import com.pocketin.app.feature.accounts.AccountsScreen
-import com.pocketin.app.feature.history.HistoryScreen
-import com.pocketin.app.feature.home.HomeScreen
-import com.pocketin.app.feature.settings.SettingsScreen
+import com.pocketin.app.feature.categories.CategoryViewModel
 import com.pocketin.app.core.domain.model.Theme
 import com.pocketin.app.presentation.LedgerViewModel
 import com.pocketin.app.feature.home.HomeViewModel
@@ -44,7 +31,6 @@ import com.pocketin.app.feature.history.HistoryViewModel
 import com.pocketin.app.core.designsystem.icon.Glyph
 import com.pocketin.app.feature.settings.SettingsViewModel
 import com.pocketin.app.core.designsystem.theme.PocketinTheme
-import kotlinx.coroutines.delay
 import androidx.compose.ui.unit.LayoutDirection
 
 @Composable
@@ -54,11 +40,11 @@ internal fun PocketinApp(
     home: HomeViewModel,
     history: HistoryViewModel,
     settings: SettingsViewModel,
+    categories: CategoryViewModel,
 ) {
     val ledgerState by model.uiState.collectAsState()
     val sheetState by sheets.uiState.collectAsState()
-    val homeState by home.uiState.collectAsState()
-    val historyState by history.uiState.collectAsState()
+    val privacySaveError by settings.privacySaveError.collectAsState()
     val prefs by model.preferences.collectAsState(initial = null)
     val dark = when (prefs?.theme) {
         Theme.LIGHT -> false; Theme.DARK -> true; else -> isSystemInDarkTheme()
@@ -73,21 +59,10 @@ internal fun PocketinApp(
         }
     }
 
-    var showToast by remember { mutableStateOf(false) }
-
-    LaunchedEffect(sheetState.message, sheetState.savedEntry) {
-        if (sheetState.message != null) {
-            showToast = true
-            delay(3000L)
-            showToast = false
-        } else {
-            showToast = false
-        }
-    }
-
     PocketinTheme(dark) {
         val ledger = ledgerState.snapshot
-        if (ledger == null || prefs == null) {
+        val preferences = prefs
+        if (ledger == null || preferences == null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 if (!ledgerState.readError) CircularProgressIndicator() else TextButton(onClick = { model.refresh() }) {
                     Text(stringResource(R.string.retry))
@@ -97,14 +72,13 @@ internal fun PocketinApp(
         }
 
         val money: (Long) -> String =
-            { if (prefs!!.hidden) "••••" else formatRupiah(it) }
+            { if (preferences.hidden) "••••" else formatRupiah(it) }
         val nav = rememberNavController()
         val tab = nav.currentBackStackEntryAsState().value?.destination?.route ?: "Beranda"
-        val isSubPage = tab == "Pengaturan" || tab == "Kategori"
-
-        fun select(route: String) {
-            nav.navigate(route) { popUpTo("Beranda"); launchSingleTop = true }
+        LaunchedEffect(tab, ledger.categories, sheetState.panel, sheetState.busy, sheetState.uncertain) {
+            if (tab != "Kategori") sheets.revalidateCategory(ledger)
         }
+        val isSubPage = tab == "Pengaturan" || tab == "Kategori"
 
         Scaffold(
             contentWindowInsets = WindowInsets.safeDrawing
@@ -158,104 +132,21 @@ internal fun PocketinApp(
                         }
                     }
 
+                    if (privacySaveError) Text(stringResource(R.string.privacy_save_error), color = MaterialTheme.colorScheme.error)
                     if (ledgerState.readError) {
                         TextButton(onClick = model::refresh) { Text(stringResource(R.string.retry)) }
                     }
-                    NavHost(nav, startDestination = "Beranda") {
-                        composable("Beranda") {
-                            HomeScreen(
-                                ledger,
-                                homeState.month,
-                                dark,
-                                prefs!!.hidden,
-                                money,
-                                onMonthChange = { home.selectMonth(it) },
-                                onAccounts = { select("Rekening") },
-                                onHistory = { select("Riwayat") },
-                                onCreateAccount = { sheets.open(Panel.AccountForm(AccountDraft(resumeEntry = false))) },
-                                onAccount = { sheets.open(Panel.AccountDetail(it)) },
-                                onEntry = { sheets.open(Panel.Detail(it)) }
-                            )
-                        }
-                        composable("Rekening") {
-                            AccountsScreen(
-                                ledger,
-                                money,
-                                onCreateAccount = { sheets.open(Panel.AccountForm(AccountDraft(resumeEntry = false))) },
-                                onAccount = { sheets.open(Panel.AccountDetail(it)) }
-                            )
-                        }
-                        composable("Riwayat") {
-                            HistoryScreen(
-                                ledger,
-                                historyState.month,
-                                prefs!!.hidden,
-                                money,
-                                onMonthChange = { history.selectMonth(it) },
-                                onEntry = { sheets.open(Panel.Detail(it)) }
-                            )
-                        }
-                        composable("Pengaturan") {
-                            val saveError by settings.themeSaveError.collectAsState()
-                            SettingsScreen(
-                                theme = prefs!!.theme,
-                                onSelectTheme = settings::selectTheme,
-                                saveError = saveError,
-                                onBack = { nav.popBackStack() },
-                                onOpenCategories = { /* nanti ke halaman Kategori */ }
-                            )
-                        }
-                    }
+                    PocketinNavHost(
+                        nav, ledger, preferences, dark, money, sheets, home, history, settings, categories,
+                        recoveryDirection = (sheetState.panel as? Panel.Editor)?.draft?.direction,
+                    )
                 }
 
-                // Floating Toast/Banner notifikasi di atas
-                if (showToast && sheetState.message != null) {
-                    val message = sheetState.message!!.resolve()
-                    Surface(
-                        modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .padding(start = 16.dp, end = 16.dp, top = 12.dp)
-                            .fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        color = if (dark) SakuColors.ToastDarkSurface else SakuColors.Primary,
-                        contentColor = Color.White,
-                        shadowElevation = 10.dp,
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f))
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(
-                                start = 16.dp,
-                                end = 8.dp,
-                                top = 6.dp,
-                                bottom = 6.dp
-                            ),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = message,
-                                modifier = Modifier.weight(1f),
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = Color.White
-                            )
-                            sheetState.savedEntry?.let { id ->
-                                TextButton(
-                                    onClick = {
-                                        showToast = false
-                                        sheets.open(Panel.Detail(id))
-                                    }
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.view_detail),
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = if (dark) SakuColors.WalletPaper else SakuColors.CatatFill
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
+                SaveFeedbackBanner(
+                    sheetState.message, sheetState.savedEntry, dark,
+                    onOpenEntry = { sheets.open(Panel.Detail(it)) },
+                    modifier = Modifier.align(Alignment.TopCenter),
+                )
 
                 // Floating Navbar overlay hanya tampil di tab utama
                 if (!isSubPage) {
@@ -263,14 +154,33 @@ internal fun PocketinApp(
                         BottomNavBar(
                             selectedTab = tab,
                             dark = dark,
-                            onSelectTab = ::select,
+                            onSelectTab = nav::selectMainTab,
                             onCatatClick = { sheets.editor(ledger) }
                         )
                     }
                 }
             }
         }
-        key(sheetState.panel?.javaClass) { SheetHost(sheetState, ledger, money, sheets::close, sheets::change, { sheets.editor(ledger, it) },
-            sheets::save, { sheets.requiresInclusion(ledger, it) }, { draft, time -> sheets.changeTime(ledger, draft, time) }) }
+        if (tab != "Kategori") key(sheetState.panel?.javaClass, (sheetState.panel as? Panel.AccountForm)?.draft?.edit) {
+            SheetHost(
+                state = sheetState,
+                ledger = ledger,
+                money = money,
+                hidden = preferences.hidden,
+                onViewAccountEntries = { id ->
+                    sheets.close()
+                    history.showAccount(id)
+                    nav.selectMainTab("Riwayat")
+                },
+                onManageCategories = nav::openCategories,
+                onOpenAccountEditor = { sheets.open(Panel.AccountForm(it)) },
+                onClose = sheets::close,
+                onChange = sheets::change,
+                onEdit = { sheets.editor(ledger, it) },
+                onSave = sheets::save,
+                requiresInclusion = { sheets.requiresInclusion(ledger, it) },
+                onTimeChange = { draft, time -> sheets.changeTime(ledger, draft, time) },
+            )
+        }
     }
 }

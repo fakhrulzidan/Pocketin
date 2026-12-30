@@ -1,5 +1,8 @@
 package com.pocketin.app.feature.transactions
 
+import com.pocketin.app.core.designsystem.component.CustomDropdownField
+import com.pocketin.app.core.designsystem.component.FormFieldLabel
+
 import com.pocketin.app.core.designsystem.icon.CheckMarkIcon
 
 import androidx.compose.ui.res.stringResource
@@ -19,6 +22,14 @@ import com.pocketin.app.core.domain.model.Inclusion
 import com.pocketin.app.core.domain.model.LedgerSnapshot
 import com.pocketin.app.core.designsystem.icon.Glyph
 import com.pocketin.app.core.ui.format.label
+import com.pocketin.app.core.ui.component.TransactionDirectionSelector
+import com.pocketin.app.core.ui.format.categoryIconResource
+import com.pocketin.app.feature.transactions.form.AccountOption
+import com.pocketin.app.feature.transactions.form.CategoryOption
+import com.pocketin.app.feature.transactions.form.TransactionDateTimeFields
+import com.pocketin.app.feature.transactions.form.UnderlineInputField
+import com.pocketin.app.feature.transactions.form.TransactionFieldErrors
+import com.pocketin.app.feature.transactions.form.TransactionFieldError
 import java.time.LocalDateTime
 
 @Composable
@@ -28,7 +39,10 @@ internal fun TransactionForm(
     requiresInclusion: Boolean,
     onChange: (TransactionDraft) -> Unit,
     onTimeChange: (LocalDateTime) -> Unit,
-    money: (Long) -> String
+    money: (Long) -> String,
+    canSeeAmount: Boolean,
+    onReveal: () -> Unit,
+    errors: TransactionFieldErrors,
 
 ) {
     val contentColor = MaterialTheme.colorScheme.onSurface
@@ -40,15 +54,23 @@ internal fun TransactionForm(
         onChange(draft.copy(direction = direction, category = null))
     }
 
-    UnderlineInputField(
-        label = stringResource(R.string.amount_idr),
-        value = draft.amount,
-        onValueChange = { onChange(draft.copy(amount = it)) },
-        numeric = true,
-        textColor = contentColor,
-        dividerColor = dividerColor,
-        cursorColor = primaryColor
-    )
+    if (canSeeAmount) {
+        UnderlineInputField(
+            label = stringResource(R.string.amount_idr),
+            value = draft.amount,
+            onValueChange = { onChange(draft.copy(amount = it)) },
+            numeric = true,
+            textColor = contentColor,
+            dividerColor = dividerColor,
+            cursorColor = primaryColor,
+            error = errors.amount,
+        )
+    } else {
+        FormFieldLabel(stringResource(R.string.amount_idr))
+        Text("••••")
+        OutlinedButton(onClick = onReveal) { Text(stringResource(R.string.show_amount)) }
+        TransactionFieldError(R.string.entry_reveal_error.takeIf { errors.amount != null })
+    }
 
     val selectedAccount = data.accounts.firstOrNull { it.id == draft.account }
     CustomDropdownField(
@@ -63,7 +85,7 @@ internal fun TransactionForm(
             }
         },
         textColor = contentColor,
-        dividerColor = dividerColor,
+        dividerColor = if (errors.account != null) MaterialTheme.colorScheme.error else dividerColor,
         accentColor = primaryColor,
         iconColor = mutedIconColor,
         itemContent = { account, isSelected ->
@@ -71,10 +93,13 @@ internal fun TransactionForm(
         }
     )
 
+    TransactionFieldError(errors.account)
+
     val categories = data.categories.filter { it.direction == draft.direction }
     val old = data.entries.find { it.id == draft.id && it.categoryId == draft.category }
+    val category = categories.firstOrNull { it.id == draft.category }
     val selectedCategoryName = old?.categoryName
-        ?: categories.firstOrNull { it.id == draft.category }?.name
+        ?: category?.name
         ?: stringResource(R.string.pick_category)
 
     CustomDropdownField(
@@ -85,7 +110,7 @@ internal fun TransactionForm(
         keyOf = { it.id },
         onSelect = { category -> onChange(draft.copy(category = category.id)) },
         textColor = contentColor,
-        dividerColor = dividerColor,
+        dividerColor = if (errors.category != null) MaterialTheme.colorScheme.error else dividerColor,
         accentColor = primaryColor,
         iconColor = mutedIconColor,
         leadingBadge = {
@@ -97,7 +122,7 @@ internal fun TransactionForm(
             ) {
                 CompositionLocalProvider(LocalContentColor provides contentColor.copy(alpha = 0.9f)) {
                     Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
-                        Glyph(R.drawable.saku_tag)
+                        Glyph(categoryIconResource(old?.categoryIcon ?: category?.icon))
                     }
                 }
             }
@@ -107,6 +132,8 @@ internal fun TransactionForm(
         }
     )
 
+    TransactionFieldError(errors.category)
+
     UnderlineInputField(
         label = stringResource(R.string.optional_note),
         value = draft.note,
@@ -114,10 +141,11 @@ internal fun TransactionForm(
         numeric = false,
         textColor = contentColor,
         dividerColor = dividerColor,
-        cursorColor = primaryColor
+        cursorColor = primaryColor,
+        error = errors.note,
     )
 
-    TransactionDateTimeFields(draft.local, contentColor, dividerColor, mutedIconColor, onTimeChange)
+    TransactionDateTimeFields(draft.local, contentColor, dividerColor, mutedIconColor, onTimeChange, errors.time)
 
     if (requiresInclusion) {
         val inclusionOptions = listOf(Inclusion.INCLUDED, Inclusion.NOT_INCLUDED)
@@ -129,7 +157,7 @@ internal fun TransactionForm(
             keyOf = { it },
             onSelect = { onChange(draft.copy(inclusion = it)) },
             textColor = contentColor,
-            dividerColor = dividerColor,
+            dividerColor = if (errors.inclusion != null) MaterialTheme.colorScheme.error else dividerColor,
             accentColor = primaryColor,
             iconColor = mutedIconColor,
             itemContent = { inclusion, isSelected ->
@@ -150,5 +178,6 @@ internal fun TransactionForm(
                 }
             }
         )
+        TransactionFieldError(errors.inclusion)
     }
 }

@@ -1,4 +1,6 @@
-package com.pocketin.app.feature.transactions
+package com.pocketin.app.feature.transactions.form
+
+import com.pocketin.app.core.designsystem.component.FormFieldLabel
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -11,22 +13,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pocketin.app.core.designsystem.icon.Glyph
-import com.pocketin.app.core.ui.format.label
-
-@Composable
-internal fun FormFieldLabel(text: String) {
-    Text(
-        text = text,
-        fontSize = 14.sp,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurface
-    )
-}
 
 @Composable
 internal fun UnderlineInputField(
@@ -36,7 +28,8 @@ internal fun UnderlineInputField(
     numeric: Boolean,
     textColor: Color,
     dividerColor: Color,
-    cursorColor: Color
+    cursorColor: Color,
+    error: Int? = null,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         FormFieldLabel(label)
@@ -60,7 +53,8 @@ internal fun UnderlineInputField(
                 .fillMaxWidth()
                 .padding(vertical = 8.dp)
         )
-        HorizontalDivider(thickness = 1.dp, color = dividerColor)
+        HorizontalDivider(thickness = 1.dp, color = if (error != null) MaterialTheme.colorScheme.error else dividerColor)
+        TransactionFieldError(error)
     }
 }
 
@@ -102,4 +96,15 @@ internal fun UnderlinePickerField(
         }
         HorizontalDivider(thickness = 1.dp, color = dividerColor)
     }
+}
+
+
+@Composable
+internal fun TransactionFieldError(error: Int?) {
+    if (error != null) Text(
+        stringResource(error),
+        modifier = Modifier.padding(top = 4.dp),
+        color = MaterialTheme.colorScheme.error,
+        style = MaterialTheme.typography.bodySmall,
+    )
 }

@@ -1,8 +1,4 @@
-package com.pocketin.app.feature.home.component
-
-import com.pocketin.app.core.designsystem.icon.SwitcherChevronIcon
-
-import com.pocketin.app.core.designsystem.icon.CloseCrossIcon
+package com.pocketin.app.core.designsystem.component
 
 
 import com.pocketin.app.R
@@ -19,15 +15,28 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.pocketin.app.core.designsystem.icon.Glyph
 import java.time.Month
 import java.time.YearMonth
 
-private val shortMonthsId = intArrayOf(R.string.month_jan, R.string.month_feb, R.string.month_mar, R.string.month_apr, R.string.month_may, R.string.month_jun, R.string.month_jul, R.string.month_aug, R.string.month_sep, R.string.month_oct, R.string.month_nov, R.string.month_dec)
+private val shortMonthsId = intArrayOf(
+    R.string.month_jan,
+    R.string.month_feb,
+    R.string.month_mar,
+    R.string.month_apr,
+    R.string.month_may,
+    R.string.month_jun,
+    R.string.month_jul,
+    R.string.month_aug,
+    R.string.month_sep,
+    R.string.month_oct,
+    R.string.month_nov,
+    R.string.month_dec
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,13 +57,11 @@ internal fun MonthPickerBottomSheet(
     val cellBorderColor = contentColor.copy(alpha = 0.35f)
     val cellBgColor = contentColor.copy(alpha = 0.04f)
 
-    ModalBottomSheet(
+    BottomSheetBase(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         containerColor = containerColor,
         contentColor = contentColor,
-        dragHandle = null
     ) {
         Column(
             modifier = Modifier
@@ -79,10 +86,12 @@ internal fun MonthPickerBottomSheet(
                     onClick = onDismiss,
                     modifier = Modifier.size(32.dp)
                 ) {
-                    CloseCrossIcon(
-                        color = contentColor.copy(alpha = 0.85f),
-                        modifier = Modifier.size(16.dp)
-                    )
+
+                    CompositionLocalProvider(LocalContentColor provides contentColor.copy(alpha = 0.85f)) {
+                        Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+                            Glyph(R.drawable.saku_x)
+                        }
+                    }
                 }
             }
 
@@ -96,11 +105,13 @@ internal fun MonthPickerBottomSheet(
                     onClick = { displayYear -= 1 },
                     modifier = Modifier.size(36.dp)
                 ) {
-                    SwitcherChevronIcon(
-                        isLeft = true,
-                        color = contentColor,
-                        modifier = Modifier.size(14.dp)
-                    )
+                    CompositionLocalProvider(
+                        LocalContentColor provides contentColor
+                    ) {
+                        Box(Modifier.size(14.dp), contentAlignment = Alignment.Center) {
+                            Glyph(R.drawable.saku_chevron_left)
+                        }
+                    }
                 }
 
                 Text(
@@ -115,11 +126,13 @@ internal fun MonthPickerBottomSheet(
                     enabled = canGoNextYear,
                     modifier = Modifier.size(36.dp)
                 ) {
-                    SwitcherChevronIcon(
-                        isLeft = false,
-                        color = contentColor.copy(alpha = if (canGoNextYear) 1f else 0.3f),
-                        modifier = Modifier.size(14.dp)
-                    )
+                    CompositionLocalProvider(
+                        LocalContentColor provides contentColor.copy(alpha = if (canGoNextYear) 1f else 0.3f)
+                    ) {
+                        Box(Modifier.size(14.dp), contentAlignment = Alignment.Center) {
+                            Glyph(R.drawable.saku_chevron_right)
+                        }
+                    }
                 }
             }
 
