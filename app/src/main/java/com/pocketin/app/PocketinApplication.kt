@@ -1,16 +1,10 @@
 package com.pocketin.app
 
-import com.pocketin.app.core.domain.ledger.TransactionEngine
-
-import com.pocketin.app.core.data.local.LedgerDatabase
-import com.pocketin.app.core.data.repository.RoomLedgerRepository
-
-import com.pocketin.app.core.data.preferences.DataStorePreferencesRepository
 import android.app.Application
-import java.time.Clock
+import com.pocketin.app.di.AppContainer
 
 class PocketinApplication : Application() {
-    val engine = TransactionEngine(Clock.systemUTC())
-    val preferences by lazy { DataStorePreferencesRepository(this) }
-    val ledger by lazy { RoomLedgerRepository(LedgerDatabase.open(this), engine) }
+    internal val container by lazy { AppContainer(this) }
+    val ledger get() = container.ledger
+    val preferences get() = container.preferences
 }

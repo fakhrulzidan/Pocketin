@@ -23,6 +23,87 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class LedgerRepositoryTest {
+    @Test fun categoryEditsPreserveSnapshotsAndInUseDeleteRollsBack() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val db = Room.inMemoryDatabaseBuilder(context, LedgerDatabase::class.java)
+            .addCallback(LedgerDatabase.defaults).build()
+        val zone = ZoneOffset.UTC
+        val now = LocalDateTime.parse("2026-12-25T10:00")
+        val repo = RoomLedgerRepository(db, TransactionEngine(Clock.fixed(now.toInstant(zone), zone)))
+        try {
+            val account = repo.createAccount(UUID.randomUUID(), AccountKind.CASH, "Tunai", "100000", zone)
+            val category = repo.saveCategory(UUID.randomUUID(), null, Direction.EXPENSE, "Kopi", "coffee")
+            val unused = repo.saveCategory(UUID.randomUUID(), null, Direction.INCOME, "Kopi", "gift")
+            val input = EntryInput(account, category, Direction.EXPENSE, "10000", "", now, zone, Inclusion.NOT_INCLUDED)
+            val originalId = repo.saveEntry(UUID.randomUUID(), null, input)
+            repo.saveCategory(UUID.randomUUID(), category, Direction.EXPENSE, "Kafe", "heart")
+            repo.saveEntry(UUID.randomUUID(), originalId, input.copy(note = "Edit catatan"))
+            val newId = repo.saveEntry(UUID.randomUUID(), null, input)
+            val beforeDelete = repo.snapshot()
+            val old = beforeDelete.entries.single { it.id == originalId }
+            val fresh = beforeDelete.entries.single { it.id == newId }
+            assertEquals("Kopi" to "coffee", old.categoryName to old.categoryIcon)
+            assertEquals("Kafe" to "heart", fresh.categoryName to fresh.categoryIcon)
+
+            val action = UUID.randomUUID()
+            try {
+                repo.deleteCategory(action, category)
+                fail("Kategori terpakai tidak boleh terhapus")
+            } catch (_: com.pocketin.app.core.domain.repository.CategoryInUseException) {
+                assertNull(repo.result(action))
+                assertEquals(beforeDelete, repo.snapshot())
+            }
+            assertEquals(unused, repo.deleteCategory(UUID.randomUUID(), unused))
+            assertEquals(beforeDelete.entries, repo.snapshot().entries)
+            assertEquals(beforeDelete.projection, repo.snapshot().projection)
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test fun renameAndOpeningCorrectionPreserveHistoricalEntryAndCashFlow() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val db = Room.inMemoryDatabaseBuilder(context, LedgerDatabase::class.java)
+            .addCallback(LedgerDatabase.defaults).build()
+        val zone = ZoneOffset.UTC
+        val now = LocalDateTime.parse("2026-12-25T10:00")
+        val repo = RoomLedgerRepository(db, TransactionEngine(Clock.fixed(now.toInstant(zone), zone)))
+        try {
+            val account = repo.createAccount(UUID.randomUUID(), AccountKind.CASH, "Tunai", "5000000", zone)
+            val other = repo.createAccount(UUID.randomUUID(), AccountKind.BANK, "Bank", "100000", zone)
+            val category = repo.snapshot().categories.single { it.name == "Makanan" }
+            val input = EntryInput(account, category.id, Direction.EXPENSE, "50000", "", now, zone, Inclusion.NOT_INCLUDED)
+            repo.saveEntry(UUID.randomUUID(), null, input)
+            val before = repo.snapshot()
+
+            try {
+                repo.rename(UUID.randomUUID(), account, " bank ")
+                fail("Nama lintas jenis seharusnya unik")
+            } catch (_: com.pocketin.app.core.domain.repository.LedgerConstraintException) {
+                assertEquals(before, repo.snapshot())
+            }
+            repo.rename(UUID.randomUUID(), account, "Tunai Utama")
+            repo.correctOpening(UUID.randomUUID(), account, "500000")
+            val after = repo.snapshot()
+            assertEquals("Tunai Utama", after.accounts.first().name)
+            assertEquals(before.accounts.first().reference, after.accounts.first().reference)
+            assertEquals(before.entries, after.entries)
+            val month = YearMonth.from(now)
+            assertEquals("Tunai", after.history(month, account, Direction.EXPENSE, " TuNaI ").single().accountName)
+            assertEquals(before.entries, after.history(month, account, Direction.EXPENSE, "mak"))
+            assertTrue(after.history(month, account, Direction.INCOME, "tunai").isEmpty())
+            assertTrue(after.history(month, other, Direction.EXPENSE, "tunai").isEmpty())
+            assertTrue(after.history(month.minusMonths(1), account, Direction.EXPENSE, "tunai").isEmpty())
+            assertTrue(after.history(month, account, Direction.EXPENSE, "tunai utama").isEmpty())
+            assertEquals(before.projection.months, after.projection.months)
+            assertEquals(450000L, after.projection.balances.getValue(account))
+            assertEquals(100000L, after.projection.balances.getValue(other))
+            assertEquals(550000L, after.projection.total)
+        } finally {
+            db.close()
+        }
+    }
+
     @Test fun snapshotFlowEmitsConsistentLedgerAfterEachCommit() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val db = Room.inMemoryDatabaseBuilder(context, LedgerDatabase::class.java)

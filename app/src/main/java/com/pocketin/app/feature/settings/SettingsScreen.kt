@@ -32,7 +32,11 @@ internal fun SettingsScreen(
     onBack: () -> Unit,
     onOpenCategories: () -> Unit = {}
 ) {
-    val themeOptions = listOf(Theme.SYSTEM to stringResource(R.string.theme_system), Theme.LIGHT to stringResource(R.string.theme_light), Theme.DARK to stringResource(R.string.theme_dark))
+    val themeOptions = listOf(
+        Theme.SYSTEM to stringResource(R.string.theme_system),
+        Theme.LIGHT to stringResource(R.string.theme_light),
+        Theme.DARK to stringResource(R.string.theme_dark)
+    )
 
     val contentColor = MaterialTheme.colorScheme.onBackground
     val mutedColor = contentColor.copy(alpha = 0.7f)
@@ -58,23 +62,28 @@ internal fun SettingsScreen(
             Surface(
                 modifier = Modifier
                     .size(44.dp)
-                    .clickable(role = Role.Button, onClick = onBack),
+                    .clickable(role = Role.Button, onClick = onBack)
+                    .clip(CircleShape),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     CompositionLocalProvider(LocalContentColor provides contentColor) {
-                        Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
+                        Box(
+                            Modifier
+                                .size(18.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
                             Glyph(R.drawable.saku_chevron_left)
                         }
                     }
                 }
 
-                Text(
-                    text = stringResource(R.string.settings_title),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = contentColor
-                )
             }
+            Text(
+                text = stringResource(R.string.settings_title),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = contentColor
+            )
         }
 
         // Card 1: Tampilan
@@ -133,7 +142,10 @@ internal fun SettingsScreen(
             }
         }
 
-        if (saveError) Text(stringResource(R.string.error_theme_save), color = MaterialTheme.colorScheme.error)
+        if (saveError) Text(
+            stringResource(R.string.error_theme_save),
+            color = MaterialTheme.colorScheme.error
+        )
 
         // Card 2: Pencatatan (Kategori)
         Surface(
