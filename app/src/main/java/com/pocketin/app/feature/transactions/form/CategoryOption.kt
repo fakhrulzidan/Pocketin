@@ -1,4 +1,4 @@
-package com.pocketin.app.feature.transactions
+package com.pocketin.app.feature.transactions.form
 
 import com.pocketin.app.core.designsystem.icon.CheckMarkIcon
 
@@ -28,7 +28,7 @@ internal fun CategoryOption(category: Category, isSelected: Boolean, contentColo
         SakuColors.WalletBadge, // pink muda
         SakuColors.CategoryLavender  // lavender muda
     )
-    val badgeBg = palette[kotlin.math.abs(category.name.hashCode()) % palette.size]
+    val badgeBg = palette[Math.floorMod(category.name.hashCode(), palette.size)]
 
     Row(
         modifier = Modifier.fillMaxWidth(),

@@ -1,4 +1,5 @@
-package com.pocketin.app.feature.transactions
+package com.pocketin.app.feature.transactions.detail
+
 
 import com.pocketin.app.core.designsystem.theme.expenseRowInk
 
@@ -31,7 +32,8 @@ internal fun TransactionDetail(
     money: (Long) -> String,
     enabled: Boolean,
     onEdit: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    hidden: Boolean,
 ) {
     val contentColor = MaterialTheme.colorScheme.onSurface
     val labelColor = contentColor.copy(alpha = 0.72f)
@@ -41,7 +43,7 @@ internal fun TransactionDetail(
     val deleteBorderColor = contentColor.copy(alpha = 0.35f)
 
     val isIncome = row.direction == Direction.INCOME
-    val sign = if (isIncome) "+" else "−"
+    val sign = if (hidden) "" else if (isIncome) "+" else "−"
 
     val categoryIcon = categoryIconResource(row.categoryIcon)
 

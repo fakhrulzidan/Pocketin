@@ -18,7 +18,7 @@ import com.pocketin.app.feature.home.HomeViewModel
 import com.pocketin.app.feature.history.HistoryViewModel
 import androidx.lifecycle.createSavedStateHandle
 import com.pocketin.app.feature.transactions.TransactionFormViewModel
-import com.pocketin.app.feature.transactions.TransactionDetailViewModel
+import com.pocketin.app.feature.transactions.detail.TransactionDetailViewModel
 
 class MainActivity : ComponentActivity() {
     private val ledger by viewModels<LedgerViewModel> {

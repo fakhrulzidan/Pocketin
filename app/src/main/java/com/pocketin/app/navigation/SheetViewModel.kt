@@ -3,16 +3,16 @@ package com.pocketin.app.navigation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pocketin.app.R
-import com.pocketin.app.core.domain.model.Direction
 import com.pocketin.app.core.domain.model.Entry
+import com.pocketin.app.core.domain.model.Direction
 import com.pocketin.app.core.domain.model.LedgerSnapshot
 import com.pocketin.app.core.ui.state.FormSubmitState
 import com.pocketin.app.core.ui.state.UiText
 import com.pocketin.app.feature.accounts.AccountDraft
 import com.pocketin.app.feature.accounts.AccountEdit
 import com.pocketin.app.feature.accounts.AccountFormViewModel
-import com.pocketin.app.feature.transactions.DeleteDraft
-import com.pocketin.app.feature.transactions.TransactionDetailViewModel
+import com.pocketin.app.feature.transactions.detail.DeleteDraft
+import com.pocketin.app.feature.transactions.detail.TransactionDetailViewModel
 import com.pocketin.app.feature.transactions.TransactionDraft
 import com.pocketin.app.feature.transactions.TransactionFormViewModel
 import java.time.LocalDateTime
@@ -92,6 +92,14 @@ class SheetViewModel(
     fun editor(data: LedgerSnapshot, row: Entry? = null, initialDirection: Direction? = null) = switchSheet {
         if (data.accounts.isEmpty()) accountForm.open(AccountDraft(resumeEntry = true))
         else transactionForm.open(data, row, initialDirection)
+    }
+
+    fun revalidateCategory(data: LedgerSnapshot) {
+        val draft = (currentUi.panel as? Panel.Editor)?.draft ?: return
+        val categoryId = draft.category ?: return
+        if (data.categories.none { it.id == categoryId && it.direction == draft.direction }) {
+            transactionForm.change(draft.copy(category = null))
+        }
     }
 
     fun requiresInclusion(data: LedgerSnapshot, draft: Panel.Editor) =

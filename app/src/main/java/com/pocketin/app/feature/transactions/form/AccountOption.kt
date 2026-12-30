@@ -1,4 +1,4 @@
-package com.pocketin.app.feature.transactions
+package com.pocketin.app.feature.transactions.form
 
 import com.pocketin.app.core.designsystem.theme.SakuColors
 
@@ -20,7 +20,13 @@ import com.pocketin.app.core.domain.model.AccountKind
 import com.pocketin.app.core.designsystem.icon.Glyph
 
 @Composable
-internal fun AccountOption(account: Account, isSelected: Boolean, contentColor: Color, balance: Long, money: (Long) -> String) {
+internal fun AccountOption(
+    account: Account,
+    isSelected: Boolean,
+    contentColor: Color,
+    balance: Long,
+    money: (Long) -> String
+) {
     val badgeBg = when (account.kind) {
         AccountKind.BANK -> SakuColors.WalletPaper
         AccountKind.CASH -> SakuColors.CashBadge
