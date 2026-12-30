@@ -1,5 +1,6 @@
 package com.pocketin.app.navigation
 
+import com.pocketin.app.core.ui.component.SheetStatus
 import com.pocketin.app.core.ui.state.resolve
 
 import com.pocketin.app.core.designsystem.icon.CloseCrossIcon
@@ -36,6 +37,9 @@ internal fun SheetHost(
     state: SheetUiState,
     ledger: LedgerSnapshot,
     money: (Long) -> String,
+    hidden: Boolean,
+    onViewAccountEntries: (Long) -> Unit,
+    onOpenAccountEditor: (AccountDraft) -> Unit,
     onClose: () -> Unit,
     onChange: (Panel) -> Unit,
     onEdit: (Entry) -> Unit,
@@ -44,6 +48,19 @@ internal fun SheetHost(
     onTimeChange: (Panel.Editor, LocalDateTime) -> Unit,
 ) {
     val panel = state.panel ?: return
+    val status = SheetStatus(state.dirty, state.busy, state.uncertain, state.error)
+    when (panel) {
+        is Panel.AccountForm -> return AccountFormSheet(
+            panel.draft, ledger.accounts.firstOrNull { it.id == panel.draft.accountId },
+            ledger.projection.balances[panel.draft.accountId], status, hidden,
+            onChange = { onChange(Panel.AccountForm(it)) }, onClose = onClose, onSave = onSave,
+        )
+        is Panel.AccountDetail -> return AccountDetailSheet(
+            ledger.accounts.firstOrNull { it.id == panel.id }, ledger.projection.balances[panel.id],
+            money, status, onClose, onViewAccountEntries, onOpenAccountEditor,
+        )
+        else -> Unit
+    }
     val focus = LocalFocusManager.current
     var discard by remember { mutableStateOf(false) }
     var delete by remember { mutableStateOf(false) }
@@ -92,13 +109,11 @@ internal fun SheetHost(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 val title = when (panel) {
-                    is Panel.AccountForm -> stringResource(R.string.create_account)
+                    is Panel.AccountForm, is Panel.AccountDetail -> return@ModalBottomSheet
                     is Panel.Editor -> if (panel.draft.id == null) stringResource(R.string.record_entry) else stringResource(R.string.edit_entry)
                     is Panel.Detail -> ledger.entries.firstOrNull { it.id == panel.id }
                         ?.let { it.note ?: it.categoryName } ?: stringResource(R.string.entry_detail)
 
-                    is Panel.AccountDetail -> ledger.accounts.firstOrNull { it.id == panel.id }?.name
-                        ?: stringResource(R.string.account_detail)
                 }
 
                 // Header judul + tombol tutup ikon X
@@ -126,7 +141,7 @@ internal fun SheetHost(
                 }
 
                 when (panel) {
-                    is Panel.AccountForm -> AccountForm(panel.draft) { onChange(Panel.AccountForm(it)) }
+                    is Panel.AccountForm, is Panel.AccountDetail -> Unit
                     is Panel.Editor -> TransactionForm(
                         ledger,
                         panel.draft,
@@ -135,15 +150,6 @@ internal fun SheetHost(
                         onTimeChange = { onTimeChange(panel, it) },
                         money = money
                     )
-
-                    is Panel.AccountDetail -> ledger.accounts.firstOrNull { it.id == panel.id }
-                        ?.let { account ->
-                            AccountDetail(
-                                account,
-                                ledger.projection.balances.getValue(account.id),
-                                money
-                            )
-                        }
 
                     is Panel.Detail -> ledger.entries.firstOrNull { it.id == panel.id }
                         ?.let { row ->
@@ -161,7 +167,7 @@ internal fun SheetHost(
                     Text(it.resolve(), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
                 }
 
-                if (panel is Panel.AccountForm || panel is Panel.Editor || state.uncertain) {
+                if (panel is Panel.Editor || state.uncertain) {
                     Spacer(Modifier.height(4.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),

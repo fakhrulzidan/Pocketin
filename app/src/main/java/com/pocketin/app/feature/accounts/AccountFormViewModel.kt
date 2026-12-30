@@ -13,11 +13,15 @@ import java.time.ZoneId
 import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 
+enum class AccountEdit { RENAME, CORRECT_OPENING }
+
 data class AccountDraft(
     val resumeEntry: Boolean,
     val kind: AccountKind? = null,
     val name: String = "",
     val opening: String = "",
+    val accountId: Long? = null,
+    val edit: AccountEdit? = null,
 ) : Serializable
 
 class AccountFormViewModel(
@@ -30,8 +34,29 @@ class AccountFormViewModel(
     override fun fitsSavedState(draft: AccountDraft) = fitsSavedText(draft.name, draft.opening)
 
     override suspend fun write(action: UUID, draft: AccountDraft): Long {
+        when (draft.edit) {
+            AccountEdit.RENAME -> {
+                if (draft.name.isBlank()) throw InputValidationException(InputValidationReason.ACCOUNT_NAME_REQUIRED)
+                return accounts.rename(action, requireNotNull(draft.accountId), draft.name)
+            }
+
+            AccountEdit.CORRECT_OPENING ->
+                return accounts.correctOpening(
+                    action,
+                    requireNotNull(draft.accountId),
+                    draft.opening
+                )
+
+            null -> Unit
+        }
         val kind = draft.kind ?: throw InputValidationException(InputValidationReason.ACCOUNT_KIND_REQUIRED)
         if (draft.name.isBlank()) throw InputValidationException(InputValidationReason.ACCOUNT_NAME_REQUIRED)
-        return accounts.createAccount(action, kind, draft.name, draft.opening, ZoneId.systemDefault())
+        return accounts.createAccount(
+            action,
+            kind,
+            draft.name,
+            draft.opening,
+            ZoneId.systemDefault()
+        )
     }
 }

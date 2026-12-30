@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.sp
 import com.pocketin.app.R
 import com.pocketin.app.core.domain.model.AccountKind
 import com.pocketin.app.core.designsystem.icon.Glyph
+import com.pocketin.app.core.designsystem.component.MascotEmptyState
+import com.pocketin.app.core.designsystem.component.EmptyStateAction
 
 @Composable
 internal fun AccountsScreen(
@@ -125,7 +127,8 @@ internal fun AccountsScreen(
                                 Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
                                     Glyph(
                                         if (hidden) R.drawable.saku_eye_off
-                                        else R.drawable.saku_eye
+                                        else R.drawable.saku_eye,
+                                        stringResource(if (hidden) R.string.show_amount else R.string.hide_amount)
                                     )
                                 }
                             }
@@ -133,7 +136,7 @@ internal fun AccountsScreen(
                     }
 
                     Text(
-                        text = money(ledger.projection.total),
+                        text = if (ledger.accounts.isEmpty() && !hidden) "—" else money(ledger.projection.total),
                         fontSize = 30.sp,
                         fontWeight = FontWeight.Bold,
                         color = heroInk,
@@ -169,6 +172,15 @@ internal fun AccountsScreen(
                     }
                 }
             }
+        }
+
+        if (ledger.accounts.isEmpty()) {
+            MascotEmptyState(
+                title = stringResource(R.string.no_accounts),
+                subtitle = stringResource(R.string.accounts_empty_hint),
+                primary = EmptyStateAction(stringResource(R.string.create_account), onCreateAccount),
+            )
+            return@Column
         }
 
         // 2. Section Header: Semua rekening + Tambah rekening
@@ -208,89 +220,73 @@ internal fun AccountsScreen(
             }
 
             // 3. Daftar Kartu Rekening
-            if (ledger.accounts.isEmpty()) {
+            ledger.accounts.forEach { account ->
+                val iconRes = when (account.kind) {
+                    AccountKind.BANK -> R.drawable.saku_landmark
+                    AccountKind.CASH -> R.drawable.saku_banknote
+                    else -> R.drawable.saku_wallet
+                }
+                val balance = ledger.projection.balances.getValue(account.id)
+
                 Surface(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(18.dp))
+                        .clickable(role = Role.Button) { onAccount(account.id) },
                     shape = RoundedCornerShape(18.dp),
                     color = cardBg,
                     border = BorderStroke(1.dp, cardBorder)
                 ) {
-                    Text(
-                        text = stringResource(R.string.accounts_empty),
-                        modifier = Modifier.padding(16.dp),
-                        fontSize = 14.sp,
-                        color = mutedColor
-                    )
-                }
-            } else {
-                ledger.accounts.forEach { account ->
-                    val iconRes = when (account.kind) {
-                        AccountKind.BANK -> R.drawable.saku_landmark
-                        AccountKind.CASH -> R.drawable.saku_banknote
-                        else -> R.drawable.saku_wallet
-                    }
-                    val balance = ledger.projection.balances.getValue(account.id)
-
-                    Surface(
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(18.dp))
-                            .clickable(role = Role.Button) { onAccount(account.id) },
-                        shape = RoundedCornerShape(18.dp),
-                        color = cardBg,
-                        border = BorderStroke(1.dp, cardBorder)
+                            .padding(horizontal = 14.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Row(
+                        Box(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                .size(42.dp)
+                                .background(iconBadgeBg, CircleShape),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(42.dp)
-                                    .background(iconBadgeBg, CircleShape),
-                                contentAlignment = Alignment.Center
+                            CompositionLocalProvider(
+                                LocalContentColor provides contentColor.copy(alpha = 0.9f)
                             ) {
-                                CompositionLocalProvider(
-                                    LocalContentColor provides contentColor.copy(alpha = 0.9f)
-                                ) {
-                                    Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
-                                        Glyph(iconRes)
-                                    }
+                                Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
+                                    Glyph(iconRes)
                                 }
                             }
+                        }
 
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
-                            ) {
-                                Text(
-                                    text = account.name,
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = contentColor,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = account.kind.label(),
-                                    fontSize = 12.sp,
-                                    color = mutedColor,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
                             Text(
-                                text = money(balance),
+                                text = account.name,
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = contentColor,
-                                maxLines = 1
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = account.kind.label(),
+                                fontSize = 12.sp,
+                                color = mutedColor,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
+
+                        Text(
+                            text = money(balance),
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = contentColor,
+                            maxLines = 1
+                        )
                     }
                 }
             }

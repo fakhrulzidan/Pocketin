@@ -9,6 +9,7 @@ import com.pocketin.app.core.domain.model.LedgerSnapshot
 import com.pocketin.app.core.ui.state.FormSubmitState
 import com.pocketin.app.core.ui.state.UiText
 import com.pocketin.app.feature.accounts.AccountDraft
+import com.pocketin.app.feature.accounts.AccountEdit
 import com.pocketin.app.feature.accounts.AccountFormViewModel
 import com.pocketin.app.feature.transactions.DeleteDraft
 import com.pocketin.app.feature.transactions.TransactionDetailViewModel
@@ -100,8 +101,12 @@ class SheetViewModel(
         transactionForm.changeTime(data, draft.draft, time)
 
     fun close() {
-        val id = (currentUi.panel as? Panel.Editor)?.draft?.id
-        open(id?.let(Panel::Detail))
+        val next = when (val panel = currentUi.panel) {
+            is Panel.Editor -> panel.draft.id?.let(Panel::Detail)
+            is Panel.AccountForm -> panel.draft.accountId?.let(Panel::AccountDetail)
+            else -> null
+        }
+        open(next)
     }
 
     fun save() {
@@ -109,7 +114,17 @@ class SheetViewModel(
             is Panel.AccountForm -> accountForm.save { saved, _, committed ->
                 onCommitted(committed)
                 if (saved.resumeEntry) editor(committed)
-                else navigation.value = SheetUiState(message = UiText.Resource(R.string.account_saved))
+                else {
+                    val message = when (saved.edit) {
+                        AccountEdit.RENAME -> R.string.account_renamed
+                        AccountEdit.CORRECT_OPENING -> R.string.opening_corrected
+                        null -> R.string.account_saved
+                    }
+                    navigation.value = SheetUiState(
+                        panel = saved.accountId?.let(Panel::AccountDetail),
+                        message = UiText.Resource(message),
+                    )
+                }
             }
             is Panel.Editor -> transactionForm.save { draft, id, committed ->
                 onCommitted(committed)

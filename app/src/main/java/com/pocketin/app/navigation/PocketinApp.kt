@@ -278,7 +278,9 @@ internal fun PocketinApp(
                 }
             }
         }
-        key(sheetState.panel?.javaClass) { SheetHost(sheetState, ledger, money, sheets::close, sheets::change, { sheets.editor(ledger, it) },
+        key(sheetState.panel?.javaClass, (sheetState.panel as? Panel.AccountForm)?.draft?.edit) { SheetHost(sheetState, ledger, money, prefs!!.hidden,
+            { id -> sheets.close(); history.showAccount(id); select("Riwayat") },
+            { sheets.open(Panel.AccountForm(it)) }, sheets::close, sheets::change, { sheets.editor(ledger, it) },
             sheets::save, { sheets.requiresInclusion(ledger, it) }, { draft, time -> sheets.changeTime(ledger, draft, time) }) }
     }
 }
