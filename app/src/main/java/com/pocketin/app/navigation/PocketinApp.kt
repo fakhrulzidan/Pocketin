@@ -175,7 +175,8 @@ internal fun PocketinApp(
                                 onHistory = { select("Riwayat") },
                                 onCreateAccount = { sheets.open(Panel.AccountForm(AccountDraft(resumeEntry = false))) },
                                 onAccount = { sheets.open(Panel.AccountDetail(it)) },
-                                onEntry = { sheets.open(Panel.Detail(it)) }
+                                onEntry = { sheets.open(Panel.Detail(it)) },
+                                onRecord = { sheets.editor(ledger) },
                             )
                         }
                         composable("Rekening") {
@@ -189,11 +190,17 @@ internal fun PocketinApp(
                         composable("Riwayat") {
                             HistoryScreen(
                                 ledger,
-                                historyState.month,
+                                historyState,
                                 prefs!!.hidden,
                                 money,
                                 onMonthChange = { history.selectMonth(it) },
-                                onEntry = { sheets.open(Panel.Detail(it)) }
+                                onEntry = { sheets.open(Panel.Detail(it)) },
+                                onAccountChange = history::selectAccount,
+                                onTypeChange = history::selectDirection,
+                                onQueryChange = history::search,
+                                onReset = history::resetFilters,
+                                onCreateAccount = { sheets.open(Panel.AccountForm(AccountDraft(resumeEntry = false))) },
+                                onRecord = { direction -> sheets.editor(ledger, initialDirection = direction) },
                             )
                         }
                         composable("Pengaturan") {

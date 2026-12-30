@@ -1,7 +1,5 @@
 package com.pocketin.app.feature.home
 
-import com.pocketin.app.core.designsystem.component.MonthSwitcherRow
-
 import com.pocketin.app.core.designsystem.theme.SakuColors
 
 import com.pocketin.app.R
@@ -14,7 +12,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,6 +21,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.pocketin.app.core.designsystem.component.MonthSwitcherRow
+import com.pocketin.app.core.designsystem.component.InlineMascotEmptyState
+import com.pocketin.app.core.designsystem.component.EmptyStateAction
+import java.time.format.TextStyle
+import java.util.Locale
 import com.pocketin.app.feature.home.component.*
 import com.pocketin.app.core.domain.model.CashFlow
 import com.pocketin.app.core.domain.model.LedgerSnapshot
@@ -37,6 +39,7 @@ internal fun HomeScreen(
     money: (Long) -> String, onMonthChange: (YearMonth) -> Unit,
     onAccounts: () -> Unit, onHistory: () -> Unit, onCreateAccount: () -> Unit,
     onAccount: (Long) -> Unit, onEntry: (Long) -> Unit,
+    onRecord: () -> Unit,
     onToggleHidden: (() -> Unit)? = null,
 ) {
     Column(
@@ -91,7 +94,18 @@ internal fun HomeScreen(
                 }
             }
 
-            Entries(ledger.history(month, null, null, "").take(5), money, hidden, onEntry)
+            val recent = ledger.history(month, null, null, "").take(5)
+            if (recent.isEmpty()) {
+                InlineMascotEmptyState(
+                    title = stringResource(R.string.empty_wallet_title),
+                    subtitle = stringResource(R.string.home_period_empty, month.month.getDisplayName(
+                        TextStyle.FULL, Locale.forLanguageTag("id-ID")
+                    )),
+                    action = EmptyStateAction(stringResource(R.string.record_entry), onRecord),
+                )
+            } else {
+                Entries(recent, money, hidden, onEntry)
+            }
 
             Spacer(Modifier.height(2.dp))
 
