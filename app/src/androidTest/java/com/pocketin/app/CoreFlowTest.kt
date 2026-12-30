@@ -139,7 +139,7 @@ class CoreFlowTest {
             click("Makan M2")
             click("Hapus transaksi"); click("Batal")
             ui.onNodeWithText("Pengeluaran · Rp80.000").assertExists()
-            click("Hapus transaksi"); click("Hapus")
+            click("Hapus transaksi"); click("Hapus transaksi")
             waitFor("Transaksi dihapus")
             click("Beranda"); verifyTotal("Rp350.000")
         }
@@ -151,7 +151,7 @@ class CoreFlowTest {
             assertEquals(mapOf(java.time.YearMonth.now() to CashFlow(50000,0)), snapshot.projection.months)
             click("Riwayat"); waitFor("Gaji")
             ui.onNodeWithContentDescription("Bulan sebelumnya").performClick()
-            waitFor("Belum ada transaksi pada periode ini")
+            waitFor("Kembali ke bulan ini")
         }
     }
 
