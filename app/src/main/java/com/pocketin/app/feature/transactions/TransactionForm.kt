@@ -26,6 +26,7 @@ import com.pocketin.app.core.ui.component.TransactionDirectionSelector
 import com.pocketin.app.core.ui.format.categoryIconResource
 import com.pocketin.app.feature.transactions.form.AccountOption
 import com.pocketin.app.feature.transactions.form.CategoryOption
+import com.pocketin.app.feature.transactions.form.MissingCategoryCard
 import com.pocketin.app.feature.transactions.form.TransactionDateTimeFields
 import com.pocketin.app.feature.transactions.form.UnderlineInputField
 import com.pocketin.app.feature.transactions.form.TransactionFieldErrors
@@ -43,7 +44,8 @@ internal fun TransactionForm(
     canSeeAmount: Boolean,
     onReveal: () -> Unit,
     errors: TransactionFieldErrors,
-
+    onManageCategories: () -> Unit,
+    canManageCategories: Boolean,
 ) {
     val contentColor = MaterialTheme.colorScheme.onSurface
     val primaryColor = MaterialTheme.colorScheme.primary
@@ -96,43 +98,47 @@ internal fun TransactionForm(
     TransactionFieldError(errors.account)
 
     val categories = data.categories.filter { it.direction == draft.direction }
-    val old = data.entries.find { it.id == draft.id && it.categoryId == draft.category }
-    val category = categories.firstOrNull { it.id == draft.category }
-    val selectedCategoryName = old?.categoryName
-        ?: category?.name
-        ?: stringResource(R.string.pick_category)
+    if (categories.isEmpty()) {
+        MissingCategoryCard(draft.direction, canManageCategories, onManageCategories)
+    } else {
+        val old = data.entries.find { it.id == draft.id && it.categoryId == draft.category }
+        val category = categories.firstOrNull { it.id == draft.category }
+        val selectedCategoryName = old?.categoryName
+            ?: category?.name
+            ?: stringResource(R.string.pick_category)
 
-    CustomDropdownField(
-        label = stringResource(R.string.category),
-        selectedKey = draft.category,
-        selectedText = selectedCategoryName,
-        items = categories,
-        keyOf = { it.id },
-        onSelect = { category -> onChange(draft.copy(category = category.id)) },
-        textColor = contentColor,
-        dividerColor = if (errors.category != null) MaterialTheme.colorScheme.error else dividerColor,
-        accentColor = primaryColor,
-        iconColor = mutedIconColor,
-        leadingBadge = {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .background(contentColor.copy(alpha = 0.14f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                CompositionLocalProvider(LocalContentColor provides contentColor.copy(alpha = 0.9f)) {
-                    Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
-                        Glyph(categoryIconResource(old?.categoryIcon ?: category?.icon))
+        CustomDropdownField(
+            label = stringResource(R.string.category),
+            selectedKey = draft.category,
+            selectedText = selectedCategoryName,
+            items = categories,
+            keyOf = { it.id },
+            onSelect = { category -> onChange(draft.copy(category = category.id)) },
+            textColor = contentColor,
+            dividerColor = if (errors.category != null) MaterialTheme.colorScheme.error else dividerColor,
+            accentColor = primaryColor,
+            iconColor = mutedIconColor,
+            leadingBadge = {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .background(contentColor.copy(alpha = 0.14f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CompositionLocalProvider(LocalContentColor provides contentColor.copy(alpha = 0.9f)) {
+                        Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
+                            Glyph(categoryIconResource(old?.categoryIcon ?: category?.icon))
+                        }
                     }
                 }
+            },
+            itemContent = { category, isSelected ->
+                CategoryOption(category, isSelected, contentColor)
             }
-        },
-        itemContent = { category, isSelected ->
-            CategoryOption(category, isSelected, contentColor)
-        }
-    )
+        )
 
-    TransactionFieldError(errors.category)
+        TransactionFieldError(errors.category)
+    }
 
     UnderlineInputField(
         label = stringResource(R.string.optional_note),

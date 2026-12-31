@@ -14,7 +14,7 @@ import com.pocketin.app.core.domain.repository.CategoryRepository
 import com.pocketin.app.core.domain.repository.LedgerRepository
 import com.pocketin.app.feature.accounts.AccountFormViewModel
 import com.pocketin.app.presentation.LedgerViewModel
-import com.pocketin.app.feature.transactions.TransactionDetailViewModel
+import com.pocketin.app.feature.transactions.detail.TransactionDetailViewModel
 import com.pocketin.app.feature.transactions.TransactionDraft
 import com.pocketin.app.feature.transactions.TransactionFormViewModel
 import com.pocketin.app.navigation.Panel

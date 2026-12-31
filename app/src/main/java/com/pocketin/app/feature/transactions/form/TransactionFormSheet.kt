@@ -35,13 +35,10 @@ internal fun TransactionFormSheet(
         stringResource(if (draft.id == null) R.string.record_entry else R.string.edit_entry),
         status, onClose, highlight = missingCategory,
     ) {
-        if (missingCategory) {
-            MissingCategoryCard(draft.direction, !status.busy && !status.uncertain, onManageCategories)
-        } else {
-            TransactionForm(ledger, draft, requiresInclusion, onChange, onTimeChange, money,
-                canSeeAmount = draft.id == null || canSeeAmount, onReveal = { canSeeAmount = true },
-                errors = visibleErrors)
-        }
+        TransactionForm(ledger, draft, requiresInclusion, onChange, onTimeChange, money,
+            canSeeAmount = draft.id == null || canSeeAmount, onReveal = { canSeeAmount = true },
+            errors = visibleErrors, onManageCategories = onManageCategories,
+            canManageCategories = !status.busy && !status.uncertain)
         if (inlineSubmitError == null) SheetSaveError(status.error)
         if (!missingCategory || status.uncertain) {
             SheetSaveButton(status, onSave = {
