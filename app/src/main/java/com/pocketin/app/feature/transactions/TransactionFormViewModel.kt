@@ -44,6 +44,8 @@ class TransactionFormViewModel(
         change(editor.changeTime(snapshot, draft, time))
     }
 
+    override fun fitsSavedState(draft: TransactionDraft) = fitsSavedText(draft.amount, draft.note)
+
     override suspend fun write(action: UUID, draft: TransactionDraft): Long {
         val input = EntryInput(
             draft.account ?: throw InputValidationException(InputValidationReason.ACCOUNT_REQUIRED),

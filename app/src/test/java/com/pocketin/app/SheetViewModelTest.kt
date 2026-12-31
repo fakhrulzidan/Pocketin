@@ -22,6 +22,39 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SheetViewModelTest {
+    @Test fun oversizedTransactionTextKeepsTheLastValidDraftInSavedState() = Fixture().run {
+        val handle = SavedStateHandle()
+        val engine = TransactionEngine(Clock.systemUTC())
+        val form = TransactionFormViewModel(handle, repo, repo, repo, engine, scope)
+        val draft = TransactionDraft(null, 1, 2, Direction.EXPENSE, "100", "Belanja",
+            LocalDateTime.of(2026, 12, 25, 10, 0), ZoneOffset.UTC, Inclusion.NOT_INCLUDED)
+        form.open(draft)
+        val before = handle.get<Any>("form")
+
+        form.change(draft.copy(note = "x".repeat(1_000_000)))
+
+        assertEquals(UiText.Resource(R.string.error_draft_too_long), form.uiState.value.error)
+        assertEquals(draft, form.uiState.value.draft)
+        assertSame(before, handle.get<Any>("form"))
+        form.change(draft.copy(note = "Pasar"))
+        assertNull(form.uiState.value.error)
+        assertEquals("Pasar", form.uiState.value.draft?.note)
+    }
+
+    @Test fun oversizedAccountTextKeepsTheLastValidDraftInSavedState() = Fixture().run {
+        val handle = SavedStateHandle()
+        val form = AccountFormViewModel(handle, repo, repo, repo, scope)
+        val draft = AccountDraft(false, AccountKind.CASH, "Tunai", "100")
+        form.open(draft)
+        val before = handle.get<Any>("form")
+
+        form.change(draft.copy(opening = "1".repeat(100_000)))
+
+        assertEquals(UiText.Resource(R.string.error_draft_too_long), form.uiState.value.error)
+        assertEquals(draft, form.uiState.value.draft)
+        assertSame(before, handle.get<Any>("form"))
+    }
+
     @Test fun pendingSaveBlocksRepeatedSubmitEditAndClose() = Fixture().run {
         val pending = CompletableDeferred<Long>()
         repo.write = { pending.await() }

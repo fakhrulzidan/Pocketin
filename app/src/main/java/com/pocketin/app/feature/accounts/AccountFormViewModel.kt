@@ -27,6 +27,8 @@ class AccountFormViewModel(
     lookup: OperationLookup,
     scope: CoroutineScope? = null,
 ) : FormSubmitViewModel<AccountDraft>(handle, reader, lookup, scope) {
+    override fun fitsSavedState(draft: AccountDraft) = fitsSavedText(draft.name, draft.opening)
+
     override suspend fun write(action: UUID, draft: AccountDraft): Long {
         val kind = draft.kind ?: throw InputValidationException(InputValidationReason.ACCOUNT_KIND_REQUIRED)
         if (draft.name.isBlank()) throw InputValidationException(InputValidationReason.ACCOUNT_NAME_REQUIRED)

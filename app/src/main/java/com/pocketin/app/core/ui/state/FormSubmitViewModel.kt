@@ -23,6 +23,8 @@ data class FormSubmitState<D>(
     val error: UiText? = null,
 )
 
+private const val MAX_SAVED_TEXT_LENGTH = 4_096
+
 private data class FormSession<D : Serializable>(
     val initial: D,
     val draft: D,
@@ -53,8 +55,21 @@ abstract class FormSubmitViewModel<D : Serializable>(
         if (form == null) handle.remove<FormSession<D>>("form") else handle["form"] = form
     }
 
+    // This limits the saved-state payload. Business validation still runs on submit.
+    protected fun fitsSavedText(vararg fields: String): Boolean =
+        fields.all { it.length <= MAX_SAVED_TEXT_LENGTH }
+
+    protected open fun fitsSavedState(draft: D): Boolean = true
+
+    private fun rejectOversizedDraft(draft: D): Boolean {
+        if (fitsSavedState(draft)) return false
+        publish(error = UiText.Resource(R.string.error_draft_too_long))
+        return true
+    }
+
     fun open(draft: D) {
         if (state.value.busy || state.value.uncertain) return
+        if (rejectOversizedDraft(draft)) return
         persist(FormSession(draft, draft))
         publish()
     }
@@ -62,6 +77,7 @@ abstract class FormSubmitViewModel<D : Serializable>(
     fun change(draft: D) {
         val form = session ?: return
         if (state.value.busy || state.value.uncertain) return
+        if (rejectOversizedDraft(draft)) return
         persist(form.copy(draft = draft, action = UUID.randomUUID()))
         publish()
     }
