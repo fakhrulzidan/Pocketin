@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -103,47 +105,26 @@ internal fun HeroBalanceAndAccounts(
                             )
                         }
 
+                        val visibilityAction = stringResource(
+                            if (hidden) R.string.show_amount else R.string.hide_amount
+                        )
                         Box(
                             modifier = Modifier
                                 .size(42.dp)
                                 .clip(CircleShape)
                                 .background(cardInk.copy(alpha = 0.08f))
                                 .then(
-                                    if (onToggleHidden != null) {
-                                        Modifier.clickable(
-                                            role = Role.Button,
-                                            onClick = onToggleHidden
-                                        )
-                                    } else Modifier
+                                    if (onToggleHidden == null) Modifier
+                                    else Modifier
+                                        .testTag("balance_visibility")
+                                        .clickable(role = Role.Button, onClick = onToggleHidden)
+                                        .semantics { contentDescription = visibilityAction }
                                 ),
-                            contentAlignment = Alignment.Center
+                            contentAlignment = Alignment.Center,
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(42.dp)
-                                    .clip(CircleShape)
-                                    .background(cardInk.copy(alpha = 0.08f))
-                                    .then(
-                                        if (onToggleHidden != null) {
-                                            Modifier.clickable(
-                                                role = Role.Button,
-                                                onClick = onToggleHidden
-                                            )
-                                        } else Modifier
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                CompositionLocalProvider(LocalContentColor provides cardInk) {
-                                    Box(
-                                        modifier = Modifier.size(20.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Glyph(
-                                            if (hidden) R.drawable.saku_eye_off
-                                            else R.drawable.saku_eye,
-                                        stringResource(if (hidden) R.string.show_amount else R.string.hide_amount)
-                                        )
-                                    }
+                            CompositionLocalProvider(LocalContentColor provides cardInk) {
+                                Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
+                                    Glyph(if (hidden) R.drawable.saku_eye_off else R.drawable.saku_eye)
                                 }
                             }
                         }
