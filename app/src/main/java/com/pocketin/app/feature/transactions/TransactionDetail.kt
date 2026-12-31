@@ -21,6 +21,7 @@ import com.pocketin.app.core.domain.model.Direction
 import com.pocketin.app.core.domain.model.Entry
 import com.pocketin.app.core.domain.model.Inclusion
 import com.pocketin.app.core.designsystem.icon.Glyph
+import com.pocketin.app.core.ui.format.categoryIconResource
 import com.pocketin.app.core.ui.format.label
 import com.pocketin.app.core.ui.format.localLabel
 
@@ -42,15 +43,7 @@ internal fun TransactionDetail(
     val isIncome = row.direction == Direction.INCOME
     val sign = if (isIncome) "+" else "−"
 
-    val categoryIcon = when (row.categoryIcon) {
-        "utensils" -> R.drawable.saku_utensils
-        "bus" -> R.drawable.saku_bus
-        "shopping_bag" -> R.drawable.saku_shopping_bag
-        "briefcase" -> R.drawable.saku_briefcase
-        "gift" -> R.drawable.saku_gift
-        "banknote" -> R.drawable.saku_banknote
-        else -> R.drawable.saku_tag
-    }
+    val categoryIcon = categoryIconResource(row.categoryIcon)
 
     Column(
         modifier = Modifier.fillMaxWidth(),

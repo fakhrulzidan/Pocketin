@@ -34,6 +34,7 @@ import com.pocketin.app.core.ui.state.resolve
 internal fun CategoryEditor(
     state: FormSubmitState<CategoryDraft>,
     used: Boolean,
+    storedName: String?,
     onChange: (CategoryDraft) -> Unit,
     onClose: () -> Unit,
     onSave: () -> Unit,
@@ -43,28 +44,28 @@ internal fun CategoryEditor(
     var discard by remember { mutableStateOf(false) }
     var delete by remember { mutableStateOf(false) }
     val latest by rememberUpdatedState(state)
+    val showingDelete by rememberUpdatedState(delete && storedName != null && !used)
     fun dismiss() {
-        if (delete || discard) {
-            delete = false
-            discard = false
-            return
-        }
-        if (latest.busy || latest.uncertain) return
-        if (latest.dirty) discard = true else onClose()
+        if (latest.busy || latest.uncertain || discard) return
+        if (showingDelete) delete = false
+        else if (latest.dirty) discard = true
+        else onClose()
     }
 
-    val showingPrompt by rememberUpdatedState(delete || discard)
-    val sheet =
-        rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { target ->
-            if (target == SheetValue.Hidden && showingPrompt) {
-                delete = false
-                discard = false
-                false
-            } else if (target == SheetValue.Hidden && (latest.busy || latest.uncertain || latest.dirty)) {
-                if (!latest.busy && !latest.uncertain) discard = true
-                false
-            } else true
-        })
+    val sheet = rememberModalBottomSheetState(
+        skipPartiallyExpanded = true,
+        confirmValueChange = { target ->
+            when {
+                target != SheetValue.Hidden -> true
+                latest.busy || latest.uncertain || discard || showingDelete -> false
+                latest.dirty -> {
+                    discard = true
+                    false
+                }
+                else -> true
+            }
+        },
+    )
     val colors = MaterialTheme.colorScheme
     val nameError = state.error == UiText.Resource(R.string.error_duplicate_category)
     BottomSheetBase(
@@ -83,10 +84,10 @@ internal fun CategoryEditor(
             })
             return@BottomSheetBase
         }
-        if (delete) {
+        if (showingDelete && storedName != null) {
             DeleteConfirmation(
                 title = stringResource(R.string.delete_category_confirm),
-                message = stringResource(R.string.delete_category_hint, draft.name),
+                message = stringResource(R.string.delete_category_hint, storedName),
                 actionLabel = stringResource(R.string.delete_category),
                 onCancel = { delete = false },
                 onConfirm = { delete = false; onDelete() },
@@ -210,9 +211,9 @@ internal fun CategoryEditor(
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant
                 )
-            } else if (draft.id != null && editable) {
+            } else if (storedName != null && editable) {
                 OutlinedButton(
-                    onClick = { delete = true },
+                    onClick = { if (latest.dirty) discard = true else delete = true },
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp),

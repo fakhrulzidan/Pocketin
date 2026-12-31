@@ -36,6 +36,8 @@ class CategoryViewModel(
         )
     )
 
+    override fun fitsSavedState(draft: CategoryDraft) = fitsSavedText(draft.name, draft.icon)
+
     override suspend fun write(action: UUID, draft: CategoryDraft): Long =
         if (draft.deleting) categories.deleteCategory(action, requireNotNull(draft.id))
         else categories.saveCategory(action, draft.id, draft.direction, draft.name, draft.icon)

@@ -101,6 +101,7 @@ internal fun CategoriesRoute(
     CategoryEditor(
         state = state,
         used = ledger.entries.any { it.categoryId == state.draft?.id },
+        storedName = ledger.categories.firstOrNull { it.id == state.draft?.id }?.name,
         onChange = model::change,
         onClose = model::close,
         onSave = ::save,

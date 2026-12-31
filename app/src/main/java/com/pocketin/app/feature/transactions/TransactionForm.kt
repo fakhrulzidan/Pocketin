@@ -21,6 +21,7 @@ import com.pocketin.app.R
 import com.pocketin.app.core.domain.model.Inclusion
 import com.pocketin.app.core.domain.model.LedgerSnapshot
 import com.pocketin.app.core.designsystem.icon.Glyph
+import com.pocketin.app.core.ui.format.categoryIconResource
 import com.pocketin.app.core.ui.format.label
 import java.time.LocalDateTime
 
@@ -76,8 +77,9 @@ internal fun TransactionForm(
 
     val categories = data.categories.filter { it.direction == draft.direction }
     val old = data.entries.find { it.id == draft.id && it.categoryId == draft.category }
+    val currentCategory = categories.firstOrNull { it.id == draft.category }
     val selectedCategoryName = old?.categoryName
-        ?: categories.firstOrNull { it.id == draft.category }?.name
+        ?: currentCategory?.name
         ?: stringResource(R.string.pick_category)
 
     CustomDropdownField(
@@ -100,7 +102,7 @@ internal fun TransactionForm(
             ) {
                 CompositionLocalProvider(LocalContentColor provides contentColor.copy(alpha = 0.9f)) {
                     Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
-                        Glyph(R.drawable.saku_tag)
+                        Glyph(categoryIconResource(old?.categoryIcon ?: currentCategory?.icon))
                     }
                 }
             }

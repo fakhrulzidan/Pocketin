@@ -16,7 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.pocketin.app.R
+import com.pocketin.app.core.ui.format.categoryIconResource
 import com.pocketin.app.core.domain.model.Category
 import com.pocketin.app.core.designsystem.icon.Glyph
 
@@ -43,7 +43,7 @@ internal fun CategoryOption(category: Category, isSelected: Boolean, contentColo
         ) {
             CompositionLocalProvider(LocalContentColor provides SakuColors.WalletInk) {
                 Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
-                    Glyph(R.drawable.saku_tag)
+                    Glyph(categoryIconResource(category.icon))
                 }
             }
         }
