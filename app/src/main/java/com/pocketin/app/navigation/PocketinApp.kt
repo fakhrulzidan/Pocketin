@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.*
 import com.pocketin.app.R
 import com.pocketin.app.feature.accounts.AccountsScreen
@@ -50,11 +51,11 @@ internal fun PocketinApp(
     history: HistoryViewModel,
     settings: SettingsViewModel,
 ) {
-    val ledgerState by model.uiState.collectAsState()
-    val sheetState by sheets.uiState.collectAsState()
-    val homeState by home.uiState.collectAsState()
-    val historyState by history.uiState.collectAsState()
-    val prefs by model.preferences.collectAsState(initial = null)
+    val ledgerState by model.uiState.collectAsStateWithLifecycle()
+    val sheetState by sheets.uiState.collectAsStateWithLifecycle()
+    val homeState by home.uiState.collectAsStateWithLifecycle()
+    val historyState by history.uiState.collectAsStateWithLifecycle()
+    val prefs by model.preferences.collectAsStateWithLifecycle(initialValue = null)
     val dark = when (prefs?.theme) {
         Theme.LIGHT -> false; Theme.DARK -> true; else -> isSystemInDarkTheme()
     }
@@ -191,7 +192,7 @@ internal fun PocketinApp(
                             )
                         }
                         composable("Pengaturan") {
-                            val saveError by settings.themeSaveError.collectAsState()
+                            val saveError by settings.themeSaveError.collectAsStateWithLifecycle()
                             SettingsScreen(
                                 theme = prefs!!.theme,
                                 onSelectTheme = settings::selectTheme,

@@ -11,6 +11,7 @@ import com.pocketin.app.core.domain.repository.LedgerConstraintException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -31,7 +32,9 @@ class SheetViewModel(
     private val repo: LedgerRepository,
     engine: TransactionEngine,
     private val ledger: LedgerViewModel,
+    scope: CoroutineScope? = null,
 ) : ViewModel() {
+    private val workScope = scope ?: viewModelScope
     private val transactionEditor = TransactionDraftEditor(engine)
     private val state = MutableStateFlow(SheetUiState())
     val uiState = state.asStateFlow()
@@ -96,7 +99,7 @@ class SheetViewModel(
         if (state.value.busy || state.value.uncertain) return
         state.value = state.value.copy(busy = true)
         val draft = state.value.panel
-        viewModelScope.launch {
+        workScope.launch {
             try {
                 val id = write()
                 state.value = state.value.copy(uncertain = true)
@@ -117,7 +120,7 @@ class SheetViewModel(
     private fun checkResult(draft: Panel) {
         if (state.value.busy) return
         state.value = state.value.copy(busy = true)
-        viewModelScope.launch {
+        workScope.launch {
             try {
                 val result = repo.result(action)
                 if (result != null) finish(draft, result.resultId)
@@ -131,6 +134,7 @@ class SheetViewModel(
 
     private suspend fun finish(draft: Panel?, id: Long) {
         val committed = repo.snapshot()
+        ledger.publishCommitted(committed)
         state.value = state.value.copy(uncertain = false, busy = false)
         open(null)
         if (draft is Panel.AccountForm && draft.resumeEntry) open(transactionEditor.open(committed, null))
