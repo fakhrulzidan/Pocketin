@@ -15,18 +15,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.pocketin.app.core.designsystem.component.FormFieldLabel
 import com.pocketin.app.core.designsystem.icon.Glyph
 import com.pocketin.app.core.ui.format.label
-
-@Composable
-internal fun FormFieldLabel(text: String) {
-    Text(
-        text = text,
-        fontSize = 14.sp,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurface
-    )
-}
 
 @Composable
 internal fun UnderlineInputField(

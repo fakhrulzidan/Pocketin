@@ -1,5 +1,6 @@
 package com.pocketin.app.core.designsystem.theme
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 
 internal object SakuColors {
@@ -39,7 +40,7 @@ internal object SakuColors {
     val CatatDarkFill = Color(0xFFEBA587)
     val ExpenseLightTile = Color(0xFFECE3FD)
     val AccountLightPocket = Color(0xFFEEEBFA)
-    val ExpenseRowInk = Color(0xFF9A3150)
+    val ExpenseDarkRowInk = Color(0xFFF5B2BF)
     val CatatFill = Color(0xFFF6B192)
     val CategoryPeach = Color(0xFFF6BE9A)
     val WalletBadge = Color(0xFFF6C7D4)
@@ -50,3 +51,6 @@ internal object SakuColors {
     val DaySurface = Color(0xFFFFFAF4)
     val NavSurface = Color(0xFFFFFCF9)
 }
+
+internal val ColorScheme.expenseRowInk: Color
+    get() = if (background == SakuColors.DarkBackground) SakuColors.ExpenseDarkRowInk else SakuColors.ErrorInk

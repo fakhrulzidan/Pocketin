@@ -3,6 +3,7 @@ package com.pocketin.app.core.ui.component
 import com.pocketin.app.core.ui.format.categoryIconResource
 
 import com.pocketin.app.core.designsystem.theme.SakuColors
+import com.pocketin.app.core.designsystem.theme.expenseRowInk
 
 import androidx.compose.ui.res.stringResource
 
@@ -55,7 +56,7 @@ internal fun Entries(
             val icon = categoryIconResource(row.categoryIcon)
 
             val isIncome = row.direction == Direction.INCOME
-            val amountColor = if (isIncome) SakuColors.IncomeRowInk else SakuColors.ExpenseRowInk
+            val amountColor = if (isIncome) SakuColors.IncomeRowInk else MaterialTheme.colorScheme.expenseRowInk
             val sign = when {
                 hidden -> ""
                 isIncome -> "+"
