@@ -2,6 +2,7 @@ package com.pocketin.app.feature.accounts
 
 import com.pocketin.app.core.designsystem.theme.SakuColors
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 
 import androidx.compose.runtime.Composable
@@ -151,7 +152,7 @@ internal fun AccountsScreen(
                             contentColor = heroInk
                         ) {
                             Text(
-                                text = stringResource(R.string.active_accounts, ledger.accounts.size),
+                                text = pluralStringResource(R.plurals.active_accounts, ledger.accounts.size, ledger.accounts.size),
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,

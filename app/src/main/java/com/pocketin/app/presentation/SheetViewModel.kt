@@ -2,6 +2,9 @@ package com.pocketin.app.presentation
 
 import com.pocketin.app.feature.transactions.TransactionDraftEditor
 import com.pocketin.app.core.domain.ledger.TransactionEngine
+import com.pocketin.app.core.domain.ledger.InputValidationException
+import com.pocketin.app.core.domain.ledger.InputValidationReason
+import com.pocketin.app.core.ui.state.inputError
 
 import com.pocketin.app.core.domain.model.Entry
 import com.pocketin.app.core.domain.model.EntryInput
@@ -81,13 +84,14 @@ class SheetViewModel(
         mutate {
             when (draft) {
                 is Panel.AccountForm -> {
-                    val kind = requireNotNull(draft.kind) { "Pilih jenis rekening" }
-                    require(draft.name.isNotBlank()) { "Isi nama rekening" }
+                    val kind = draft.kind ?: throw InputValidationException(InputValidationReason.ACCOUNT_KIND_REQUIRED)
+                    if (draft.name.isBlank()) throw InputValidationException(InputValidationReason.ACCOUNT_NAME_REQUIRED)
                     repo.createAccount(token, kind, draft.name, draft.opening, ZoneId.systemDefault())
                 }
                 is Panel.Editor -> {
-                    val input = EntryInput(requireNotNull(draft.account) { "Pilih rekening" },
-                        requireNotNull(draft.category) { "Pilih kategori" }, draft.direction, draft.amount,
+                    val account = draft.account ?: throw InputValidationException(InputValidationReason.ACCOUNT_REQUIRED)
+                    val category = draft.category ?: throw InputValidationException(InputValidationReason.CATEGORY_REQUIRED)
+                    val input = EntryInput(account, category, draft.direction, draft.amount,
                         draft.note, draft.local, draft.zone, draft.inclusion)
                     repo.saveEntry(token, draft.id, input)
                 }
@@ -110,7 +114,7 @@ class SheetViewModel(
                 if (e is CancellationException) throw e
                 val message = when (e) {
                     is LedgerConstraintException -> UiText.Resource(R.string.error_duplicate_account)
-                    is IllegalArgumentException -> inputError(e.message)
+                    is IllegalArgumentException -> inputError(e)
                     is ArithmeticException -> UiText.Resource(R.string.error_projection_overflow)
                     else -> { state.value = state.value.copy(uncertain = true); UiText.Resource(R.string.error_check_save) }
                 }
@@ -143,19 +147,5 @@ class SheetViewModel(
         else if (draft is Panel.Editor) {
             state.value = state.value.copy(message = UiText.Resource(R.string.entry_saved, draft.local.toLocalDate().toString()), savedEntry = id)
         } else state.value = state.value.copy(message = if (draft is Panel.Detail) UiText.Resource(R.string.entry_deleted) else UiText.Resource(R.string.account_saved))
-    }
-    private fun inputError(message: String?): UiText = when (message) {
-        "Pilih jenis rekening" -> UiText.Resource(R.string.pick_account_type)
-        "Isi nama rekening" -> UiText.Resource(R.string.error_account_name)
-        "Pilih rekening" -> UiText.Resource(R.string.pick_account)
-        "Pilih kategori" -> UiText.Resource(R.string.pick_category)
-        "Masukkan rupiah utuh" -> UiText.Resource(R.string.error_amount_format)
-        "Nominal di luar batas" -> UiText.Resource(R.string.error_amount_range)
-        "Jam tidak tersedia di zona ini" -> UiText.Resource(R.string.error_invalid_time)
-        "Waktu di masa depan" -> UiText.Resource(R.string.error_future_time)
-        "Pilih inklusi saldo awal" -> UiText.Resource(R.string.error_inclusion_required)
-        null -> UiText.Resource(R.string.error_check_input)
-        else -> if (message.startsWith("Failed requirement")) UiText.Resource(R.string.error_check_input)
-            else UiText.Literal(message)
     }
 }

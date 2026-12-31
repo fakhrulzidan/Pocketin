@@ -241,7 +241,7 @@ internal fun DatePickerBottomSheet(
                     .height(50.dp)
             ) {
                 Text(
-                    text = stringResource(R.string.confirm_date, tempDate.dayOfMonth, shortMonthSelected),
+                    text = stringResource(R.string.confirm_date, tempDate.dayOfMonth.toString(), shortMonthSelected),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
                 )

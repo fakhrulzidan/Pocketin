@@ -6,7 +6,9 @@
     <string name="account_saved">Rekening tersimpan</string>
     <string name="account_type">Jenis rekening</string>
     <string name="accounts_empty">Belum ada rekening. Ketuk Tambah rekening untuk memulai.</string>
-    <string name="active_accounts">%1$d rekening aktif</string>
+    <plurals name="active_accounts">
+        <item quantity="other">%1$d rekening aktif</item>
+    </plurals>
     <string name="add_account">Tambah rekening</string>
     <string name="all_accounts">Semua rekening</string>
     <string name="amount_idr">Nominal (Rp)</string>
@@ -18,7 +20,7 @@
     <string name="category">Kategori</string>
     <string name="category_hint">Kelola pilihan pemasukan dan pengeluaran</string>
     <string name="check_save">Periksa status simpan</string>
-    <string name="confirm_date">Pilih %1$d %2$s</string>
+    <string name="confirm_date">Pilih %1$s %2$s</string>
     <string name="correct_opening">Koreksi saldo awal</string>
     <string name="create_account">Buat rekening</string>
     <string name="currency_idr">IDR</string>
