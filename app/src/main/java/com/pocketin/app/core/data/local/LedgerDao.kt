@@ -1,10 +1,5 @@
 package com.pocketin.app.core.data.local
 
-import com.pocketin.app.core.domain.model.Account
-import com.pocketin.app.core.domain.model.Category
-import com.pocketin.app.core.domain.model.Entry
-import com.pocketin.app.core.domain.model.Operation
-
 import androidx.room.*
 import com.pocketin.app.core.data.local.entity.*
 
@@ -13,6 +8,7 @@ internal interface LedgerDao {
     @Query("SELECT * FROM Account ORDER BY id") suspend fun accounts(): List<AccountEntity>
     @Query("SELECT * FROM Category ORDER BY id") suspend fun categories(): List<CategoryEntity>
     @Query("SELECT * FROM Entry ORDER BY epochMinute DESC, id DESC") suspend fun entries(): List<EntryEntity>
+    @Query("SELECT * FROM Entry WHERE id = :id") suspend fun entry(id: Long): EntryEntity?
     @Query("SELECT * FROM Operation WHERE uuid = :uuid") suspend fun result(uuid: String): OperationEntity?
     @Insert suspend fun add(value: AccountEntity): Long
     @Insert suspend fun add(value: CategoryEntity): Long

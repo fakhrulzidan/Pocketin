@@ -11,6 +11,9 @@ import java.util.UUID
 
 class RoomLedgerRepository(private val db: LedgerDatabase, private val engine: TransactionEngine) : LedgerRepository {
     private val dao = db.ledger()
+    private suspend fun lookupEntry(id: Long) =
+        dao.entry(id) ?: throw NoSuchElementException("Transaction $id does not exist")
+
     override suspend fun snapshot(): LedgerSnapshot = db.withTransaction {
         val accounts = dao.accounts().map { it.toDomain() }
         val entries = dao.entries().map { it.toDomain() }
@@ -41,18 +44,18 @@ class RoomLedgerRepository(private val db: LedgerDatabase, private val engine: T
             reference = reference.epochMinute, zone = zone.id, offsetSeconds = reference.offsetSeconds).toEntity())
     }
 
-    override suspend fun rename(action: UUID, id: Long, rawName: String) = commit(action, "rename") {
+    suspend fun rename(action: UUID, id: Long, rawName: String) = commit(action, "rename") {
         val name = engine.label(rawName, 60, true)
         dao.update(dao.accounts().map { it.toDomain() }.single { it.id == id }.copy(name = name, nameKey = nameKey(name)).toEntity())
         id
     }
 
-    override suspend fun correctOpening(action: UUID, id: Long, raw: String) = commit(action, "correctOpening") {
+    suspend fun correctOpening(action: UUID, id: Long, raw: String) = commit(action, "correctOpening") {
         dao.update(dao.accounts().map { it.toDomain() }.single { it.id == id }.copy(opening = engine.amount(raw, true)).toEntity())
         id
     }
 
-    override suspend fun saveCategory(action: UUID, id: Long?, direction: Direction, rawName: String, icon: String) =
+    suspend fun saveCategory(action: UUID, id: Long?, direction: Direction, rawName: String, icon: String) =
         commit(action, if (id == null) "createCategory" else "editCategory") {
             val name = engine.label(rawName, 60, true)
             require(icon.isNotBlank())
@@ -64,14 +67,14 @@ class RoomLedgerRepository(private val db: LedgerDatabase, private val engine: T
             }
         }
 
-    override suspend fun deleteCategory(action: UUID, id: Long) = commit(action, "deleteCategory") {
+    suspend fun deleteCategory(action: UUID, id: Long) = commit(action, "deleteCategory") {
         dao.delete(dao.categories().map { it.toDomain() }.single { it.id == id }.toEntity())
         id
     }
 
     override suspend fun saveEntry(action: UUID, id: Long?, input: EntryInput) =
         commit(action, if (id == null) "createEntry" else "editEntry") {
-            val old = id?.let { key -> dao.entries().map { it.toDomain() }.single { it.id == key } }
+            val old = id?.let { key -> lookupEntry(key).toDomain() }
             val account = dao.accounts().map { it.toDomain() }.single { it.id == input.accountId }
             val category = dao.categories().map { it.toDomain() }.single { it.id == input.categoryId }
             require(category.direction == input.direction)
@@ -89,7 +92,7 @@ class RoomLedgerRepository(private val db: LedgerDatabase, private val engine: T
         }
 
     override suspend fun deleteEntry(action: UUID, id: Long) = commit(action, "deleteEntry") {
-        dao.delete(dao.entries().map { it.toDomain() }.single { it.id == id }.toEntity())
+        dao.delete(lookupEntry(id))
         id
     }
 }
