@@ -54,8 +54,10 @@ class LedgerRepositoryTest {
                 assertEquals(beforeDelete, repo.snapshot())
             }
             assertEquals(unused, repo.deleteCategory(UUID.randomUUID(), unused))
-            assertEquals(beforeDelete.entries, repo.snapshot().entries)
-            assertEquals(beforeDelete.projection, repo.snapshot().projection)
+            val afterDelete = repo.snapshot()
+            assertFalse(afterDelete.categories.any { it.id == unused })
+            assertEquals(beforeDelete.entries, afterDelete.entries)
+            assertEquals(beforeDelete.projection, afterDelete.projection)
         } finally {
             db.close()
         }
