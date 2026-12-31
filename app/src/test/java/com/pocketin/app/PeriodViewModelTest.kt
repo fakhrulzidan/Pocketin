@@ -9,6 +9,16 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class PeriodViewModelTest {
+    @Test fun historyBoundsAndRestoresAnOversizedQueryWithoutSplittingCharacters() {
+        val handle = SavedStateHandle()
+        val model = HistoryViewModel(handle)
+        val character = "\uD83D\uDE00"
+        model.search(character.repeat(500_000))
+
+        assertEquals(character.repeat(250), model.uiState.value.query)
+        assertEquals(character.repeat(250), HistoryViewModel(handle).uiState.value.query)
+    }
+
     @Test fun historyFiltersRestoreTogetherAndResetKeepsMonth() {
         val handle = SavedStateHandle()
         val month = YearMonth.of(2025, 12)

@@ -6,6 +6,8 @@ import com.pocketin.app.core.domain.model.Direction
 import java.io.Serializable
 import java.time.YearMonth
 
+private const val QUERY_CODE_POINT_LIMIT = 250
+
 internal data class HistoryUiState(
     val month: YearMonth,
     val accountId: Long? = null,
@@ -31,7 +33,9 @@ internal class HistoryViewModel(private val savedState: SavedStateHandle) : View
     }
 
     fun search(query: String) {
-        savedState["period"] = uiState.value.copy(query = query)
+        val codePoints = query.codePointCount(0, query.length).coerceAtMost(QUERY_CODE_POINT_LIMIT)
+        val end = query.offsetByCodePoints(0, codePoints)
+        savedState["period"] = uiState.value.copy(query = query.substring(0, end))
     }
 
     fun resetFilters() {

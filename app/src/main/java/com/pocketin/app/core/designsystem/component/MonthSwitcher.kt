@@ -74,7 +74,7 @@ internal fun MonthSwitcherRow(
             ) {
                 CompositionLocalProvider(LocalContentColor provides contentColor) {
                     Box(Modifier.size(14.dp), contentAlignment = Alignment.Center) {
-                        Glyph(R.drawable.saku_chevron_left)
+                        Glyph(R.drawable.saku_chevron_left, stringResource(R.string.prev_month))
                     }
                 }
             }
@@ -132,7 +132,7 @@ internal fun MonthSwitcherRow(
                     LocalContentColor provides contentColor.copy(alpha = if (canGoNext) 1f else 0.3f)
                 ) {
                     Box(Modifier.size(14.dp), contentAlignment = Alignment.Center) {
-                        Glyph(R.drawable.saku_chevron_right)
+                        Glyph(R.drawable.saku_chevron_right, stringResource(R.string.next_month))
                     }
                 }
             }

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -14,6 +15,7 @@ import com.pocketin.app.core.designsystem.component.EmptyStateAction
 import com.pocketin.app.core.designsystem.component.SearchBar
 import com.pocketin.app.core.domain.model.Direction
 import com.pocketin.app.core.domain.model.LedgerSnapshot
+import com.pocketin.app.core.domain.model.matchingHistoryFilters
 import com.pocketin.app.core.ui.component.Entries
 import com.pocketin.app.feature.history.component.HistoryEmptyState
 import com.pocketin.app.feature.history.component.HistoryFilter
@@ -53,9 +55,11 @@ internal fun HistoryScreen(
         return
     }
 
-    val rows = ledger.history(state.month, state.accountId, state.direction, state.query)
-    val noMatches = rows.isEmpty() && state.hasFilters &&
-            ledger.history(state.month, null, null, "").isNotEmpty()
+    val monthRows = remember(ledger, state.month) { ledger.entriesForMonth(state.month) }
+    val rows = remember(monthRows, state.accountId, state.direction, state.query) {
+        monthRows.matchingHistoryFilters(state.accountId, state.direction, state.query)
+    }
+    val noMatches = rows.isEmpty() && state.hasFilters && monthRows.isNotEmpty()
 
     Column(
         modifier = Modifier
