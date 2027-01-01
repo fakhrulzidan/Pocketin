@@ -151,7 +151,12 @@ class CoreFlowTest {
             assertEquals(mapOf(java.time.YearMonth.now() to CashFlow(50000,0)), snapshot.projection.months)
             click("Riwayat"); waitFor("Gaji")
             ui.onNodeWithContentDescription("Bulan sebelumnya").performClick()
-            waitFor("Belum ada transaksi pada periode ini")
+            val previousMonth = java.time.YearMonth.now().minusMonths(1).month.getDisplayName(
+                java.time.format.TextStyle.FULL, java.util.Locale.forLanguageTag("id-ID"),
+            )
+            waitFor(ui.activity.getString(R.string.history_past_empty_title, previousMonth))
+            ui.onNodeWithText(ui.activity.getString(R.string.return_current_month)).performScrollTo().performClick()
+            waitFor("Gaji")
         }
     }
 

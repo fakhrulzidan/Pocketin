@@ -3,6 +3,7 @@ package com.pocketin.app.navigation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pocketin.app.R
+import com.pocketin.app.core.domain.model.Direction
 import com.pocketin.app.core.domain.model.Entry
 import com.pocketin.app.core.domain.model.LedgerSnapshot
 import com.pocketin.app.core.ui.state.FormSubmitState
@@ -87,9 +88,9 @@ class SheetViewModel(
         }
     }
 
-    fun editor(data: LedgerSnapshot, row: Entry? = null) = switchSheet {
+    fun editor(data: LedgerSnapshot, row: Entry? = null, initialDirection: Direction? = null) = switchSheet {
         if (data.accounts.isEmpty()) accountForm.open(AccountDraft(resumeEntry = true))
-        else transactionForm.open(data, row)
+        else transactionForm.open(data, row, initialDirection)
     }
 
     fun requiresInclusion(data: LedgerSnapshot, draft: Panel.Editor) =

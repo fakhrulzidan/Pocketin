@@ -140,7 +140,8 @@ internal fun HeroBalanceAndAccounts(
                                     ) {
                                         Glyph(
                                             if (hidden) R.drawable.saku_eye_off
-                                            else R.drawable.saku_eye
+                                            else R.drawable.saku_eye,
+                                        stringResource(if (hidden) R.string.show_amount else R.string.hide_amount)
                                         )
                                     }
                                 }
