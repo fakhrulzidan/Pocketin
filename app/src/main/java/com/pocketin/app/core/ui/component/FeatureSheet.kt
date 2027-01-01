@@ -50,8 +50,8 @@ internal fun FeatureSheet(
     }
     fun requestClose() {
         when {
-            discard || cancelPrompt != null -> keepEditing()
-            currentStatus.busy || currentStatus.uncertain -> Unit
+            currentStatus.busy || currentStatus.uncertain || discard -> Unit
+            cancelPrompt != null -> keepEditing()
             currentStatus.dirty -> discard = true
             else -> onClose()
         }
@@ -59,12 +59,16 @@ internal fun FeatureSheet(
     val sheet = rememberModalBottomSheetState(
         skipPartiallyExpanded = true,
         confirmValueChange = { target ->
-            if (target == SheetValue.Hidden && (discard || cancelPrompt != null ||
-                    currentStatus.dirty || currentStatus.busy || currentStatus.uncertain)) {
-                if (discard || cancelPrompt != null) keepEditing()
-                else if (!currentStatus.busy && !currentStatus.uncertain) discard = true
-                false
-            } else true
+            when {
+                target != SheetValue.Hidden -> true
+                currentStatus.busy || currentStatus.uncertain || discard || cancelPrompt != null -> false
+                currentStatus.dirty -> {
+                    // Material also calls onDismissRequest after a denied Back dismissal.
+                    discard = true
+                    false
+                }
+                else -> true
+            }
         },
     )
     val callout = highlight || discard || prompt != null
