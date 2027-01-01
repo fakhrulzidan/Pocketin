@@ -1,5 +1,10 @@
 package com.pocketin.app.feature.accounts
 
+import com.pocketin.app.core.designsystem.theme.SakuColors
+
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.runtime.Composable
 import androidx.compose.material3.*
 import androidx.compose.foundation.layout.*
@@ -43,8 +48,8 @@ internal fun AccountsScreen(
     val cardBorder = contentColor.copy(alpha = 0.08f)
     val iconBadgeBg = contentColor.copy(alpha = 0.12f)
 
-    val heroBg = Color(0xFFE6EEA3)
-    val heroInk = Color(0xFF2E2844)
+    val heroBg = SakuColors.AccountsHero
+    val heroInk = SakuColors.WalletInk
     val heroPillBg = heroInk.copy(alpha = 0.10f)
 
     Column(
@@ -97,7 +102,7 @@ internal fun AccountsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Total saldo terkini",
+                            text = stringResource(R.string.total_balance),
                             modifier = Modifier.weight(1f),
                             fontSize = 14.sp,
                             color = heroInk.copy(alpha = 0.78f)
@@ -147,7 +152,7 @@ internal fun AccountsScreen(
                             contentColor = heroInk
                         ) {
                             Text(
-                                text = "${ledger.accounts.size} rekening aktif",
+                                text = pluralStringResource(R.plurals.active_accounts, ledger.accounts.size, ledger.accounts.size),
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
@@ -156,7 +161,7 @@ internal fun AccountsScreen(
                         }
 
                         Text(
-                            text = "IDR",
+                            text = stringResource(R.string.currency_idr),
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
                             color = heroInk.copy(alpha = 0.8f)
@@ -173,7 +178,7 @@ internal fun AccountsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Semua rekening",
+                    text = stringResource(R.string.all_accounts),
                     modifier = Modifier.weight(1f),
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
@@ -194,7 +199,7 @@ internal fun AccountsScreen(
                         }
                     }
                     Text(
-                        text = "Tambah rekening",
+                        text = stringResource(R.string.add_account),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = contentColor
@@ -211,7 +216,7 @@ internal fun AccountsScreen(
                     border = BorderStroke(1.dp, cardBorder)
                 ) {
                     Text(
-                        text = "Belum ada rekening. Ketuk Tambah rekening untuk memulai.",
+                        text = stringResource(R.string.accounts_empty),
                         modifier = Modifier.padding(16.dp),
                         fontSize = 14.sp,
                         color = mutedColor

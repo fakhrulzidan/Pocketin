@@ -1,5 +1,9 @@
 package com.pocketin.app.feature.transactions
 
+import com.pocketin.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
@@ -53,7 +57,7 @@ internal fun TimePickerBottomSheet(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Jam berapa?",
+                text = stringResource(R.string.pick_time),
                 modifier = Modifier.fillMaxWidth(),
                 fontSize = 19.sp,
                 fontWeight = FontWeight.Bold,
@@ -138,7 +142,7 @@ internal fun TimePickerBottomSheet(
                     .height(50.dp)
             ) {
                 Text(
-                    text = "Simpan jam",
+                    text = stringResource(R.string.save_time),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
                 )

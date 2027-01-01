@@ -1,5 +1,9 @@
 package com.pocketin.app.core.ui.component
 
+import com.pocketin.app.core.designsystem.theme.SakuColors
+
+import androidx.compose.ui.res.stringResource
+
 import com.pocketin.app.core.domain.model.Direction
 import com.pocketin.app.core.domain.model.Entry
 
@@ -36,7 +40,7 @@ internal fun Entries(
 
     if (rows.isEmpty()) {
         Text(
-            text = "Belum ada transaksi pada periode ini",
+            text = stringResource(R.string.period_empty),
             modifier = Modifier.padding(vertical = 12.dp),
             fontSize = 14.sp,
             color = mutedColor
@@ -57,7 +61,7 @@ internal fun Entries(
             }
 
             val isIncome = row.direction == Direction.INCOME
-            val amountColor = if (isIncome) Color(0xFF7BE3B5) else Color(0xFFF5B2BF)
+            val amountColor = if (isIncome) SakuColors.IncomeRowInk else SakuColors.ExpenseRowInk
             val sign = when {
                 hidden -> ""
                 isIncome -> "+"
@@ -103,7 +107,7 @@ internal fun Entries(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "${row.localLabel()} · ${row.accountName} · ${row.direction.label()}",
+                        text = stringResource(R.string.entry_metadata, row.localLabel(), row.accountName, row.direction.label()),
                         style = MaterialTheme.typography.labelSmall,
                         color = mutedColor,
                         lineHeight = 16.sp,

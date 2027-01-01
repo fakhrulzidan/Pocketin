@@ -1,6 +1,12 @@
 package com.pocketin.app.feature.transactions
 
-import androidx.compose.foundation.Canvas
+import com.pocketin.app.core.designsystem.icon.PickerChevron
+
+
+import com.pocketin.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -12,10 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -27,7 +29,7 @@ import java.time.YearMonth
 import java.util.Locale
 
 private val idLocale = Locale("id", "ID")
-private val dayHeaders = listOf("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min")
+private val dayHeaders = intArrayOf(R.string.weekday_mon, R.string.weekday_tue, R.string.weekday_wed, R.string.weekday_thu, R.string.weekday_fri, R.string.weekday_sat, R.string.weekday_sun)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,9 +60,9 @@ internal fun DatePickerBottomSheet(
         .replaceFirstChar { if (it.isLowerCase()) it.titlecase(idLocale) else it.toString() }
 
     val shortcuts = listOf(
-        "Hari ini" to maxDate,
-        "Kemarin" to maxDate.minusDays(1),
-        "2 hari lalu" to maxDate.minusDays(2)
+        stringResource(R.string.today) to maxDate,
+        stringResource(R.string.yesterday) to maxDate.minusDays(1),
+        stringResource(R.string.two_days_ago) to maxDate.minusDays(2)
     )
 
     ModalBottomSheet(
@@ -79,7 +81,7 @@ internal fun DatePickerBottomSheet(
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             Text(
-                text = "Kapan transaksinya?",
+                text = stringResource(R.string.pick_date),
                 fontSize = 19.sp,
                 fontWeight = FontWeight.Bold,
                 color = contentColor
@@ -156,7 +158,7 @@ internal fun DatePickerBottomSheet(
             Row(modifier = Modifier.fillMaxWidth()) {
                 dayHeaders.forEach { day ->
                     Text(
-                        text = day,
+                        text = stringResource(day),
                         modifier = Modifier.weight(1f),
                         textAlign = TextAlign.Center,
                         fontSize = 12.sp,
@@ -239,37 +241,11 @@ internal fun DatePickerBottomSheet(
                     .height(50.dp)
             ) {
                 Text(
-                    text = "Pilih ${tempDate.dayOfMonth} $shortMonthSelected",
+                    text = stringResource(R.string.confirm_date, tempDate.dayOfMonth.toString(), shortMonthSelected),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun PickerChevron(isLeft: Boolean, color: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier) {
-        val w = size.width
-        val h = size.height
-        val path = if (isLeft) {
-            Path().apply {
-                moveTo(w * 0.68f, h * 0.14f)
-                lineTo(w * 0.28f, h * 0.50f)
-                lineTo(w * 0.68f, h * 0.86f)
-            }
-        } else {
-            Path().apply {
-                moveTo(w * 0.32f, h * 0.14f)
-                lineTo(w * 0.72f, h * 0.50f)
-                lineTo(w * 0.32f, h * 0.86f)
-            }
-        }
-        drawPath(
-            path = path,
-            color = color,
-            style = Stroke(width = w * 0.16f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        )
     }
 }

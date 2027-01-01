@@ -1,6 +1,5 @@
 package com.pocketin.app.feature.transactions
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicTextField
@@ -10,11 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -106,23 +101,5 @@ internal fun UnderlinePickerField(
             }
         }
         HorizontalDivider(thickness = 1.dp, color = dividerColor)
-    }
-}
-
-@Composable
-internal fun CheckMarkIcon(color: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier) {
-        val w = size.width
-        val h = size.height
-        val path = Path().apply {
-            moveTo(w * 0.16f, h * 0.52f)
-            lineTo(w * 0.40f, h * 0.76f)
-            lineTo(w * 0.84f, h * 0.24f)
-        }
-        drawPath(
-            path = path,
-            color = color,
-            style = Stroke(width = w * 0.13f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        )
     }
 }

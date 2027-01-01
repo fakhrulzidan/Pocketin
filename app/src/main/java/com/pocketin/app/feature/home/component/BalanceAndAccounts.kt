@@ -1,5 +1,9 @@
 package com.pocketin.app.feature.home.component
 
+import com.pocketin.app.core.designsystem.theme.SakuColors
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -38,11 +42,11 @@ internal fun HeroBalanceAndAccounts(
     onAccount: (Long) -> Unit,
     onToggleHidden: (() -> Unit)?
 ) {
-    val cardInk = Color(0xFF2E2844)
-    val accountsBg = if (dark) Color(0xFF342E56) else Color(0xFFEEEBFA)
+    val cardInk = SakuColors.WalletInk
+    val accountsBg = if (dark) SakuColors.AccountDarkPocket else SakuColors.AccountLightPocket
     val accountsBorder =
-        if (dark) Color.White.copy(alpha = 0.08f) else Color(0xFF292B76).copy(alpha = 0.08f)
-    val accountsInk = if (dark) Color.White else Color(0xFF292B76)
+        if (dark) Color.White.copy(alpha = 0.08f) else SakuColors.Primary.copy(alpha = 0.08f)
+    val accountsInk = if (dark) Color.White else SakuColors.Primary
 
     Box(
         modifier = Modifier
@@ -58,7 +62,7 @@ internal fun HeroBalanceAndAccounts(
                 .fillMaxWidth(0.74f)
                 .height(48.dp)
                 .rotate(-3.5f)
-                .background(Color(0xFFE58E81), RoundedCornerShape(18.dp))
+                .background(SakuColors.WalletFold, RoundedCornerShape(18.dp))
         )
 
         // Layout kustom agar kartu Rekening menimpa bagian bawah kartu saldo tanpa menyisakan ruang kosong
@@ -72,7 +76,7 @@ internal fun HeroBalanceAndAccounts(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
-                    color = Color(0xFFFBE5A1),
+                    color = SakuColors.WalletPaper,
                     contentColor = cardInk
                 ) {
                     Row(
@@ -83,7 +87,7 @@ internal fun HeroBalanceAndAccounts(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Total saldo terkini",
+                                text = stringResource(R.string.total_balance),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = cardInk.copy(alpha = 0.78f)
                             )
@@ -163,7 +167,7 @@ internal fun HeroBalanceAndAccounts(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Rekening",
+                                text = stringResource(R.string.account),
                                 modifier = Modifier.weight(1f),
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
@@ -171,7 +175,7 @@ internal fun HeroBalanceAndAccounts(
                             )
                             if (ledger.accounts.size > 3) {
                                 Text(
-                                    text = "Lihat semua",
+                                    text = stringResource(R.string.view_all),
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(6.dp))
                                         .clickable(role = Role.Button, onClick = onAccounts)
@@ -187,18 +191,18 @@ internal fun HeroBalanceAndAccounts(
 
                         if (ledger.accounts.isEmpty()) {
                             Text(
-                                text = "Belum ada rekening",
+                                text = stringResource(R.string.no_accounts),
                                 fontWeight = FontWeight.Bold,
                                 color = accountsInk
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
-                                text = "Buat rekening pertama untuk mulai mencatat.",
+                                text = stringResource(R.string.first_account_hint),
                                 fontSize = 13.sp,
                                 color = accountsInk.copy(alpha = 0.8f)
                             )
                             Spacer(Modifier.height(10.dp))
-                            Button(onClick = onCreateAccount) { Text("Buat rekening") }
+                            Button(onClick = onCreateAccount) { Text(stringResource(R.string.create_account)) }
                         } else {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -206,9 +210,9 @@ internal fun HeroBalanceAndAccounts(
                             ) {
                                 ledger.accounts.take(3).forEach { account ->
                                     val badgeColor = when (account.kind) {
-                                        AccountKind.BANK -> Color(0xFFFBE5A1)
-                                        AccountKind.CASH -> Color(0xFFBFEAD8)
-                                        else -> Color(0xFFF6C7D4)
+                                        AccountKind.BANK -> SakuColors.WalletPaper
+                                        AccountKind.CASH -> SakuColors.CashBadge
+                                        else -> SakuColors.WalletBadge
                                     }
                                     val iconRes = when (account.kind) {
                                         AccountKind.BANK -> R.drawable.saku_landmark

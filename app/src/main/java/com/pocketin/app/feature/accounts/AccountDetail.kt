@@ -1,5 +1,9 @@
 package com.pocketin.app.feature.accounts
 
+import com.pocketin.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.runtime.Composable
 import androidx.compose.material3.*
 import androidx.compose.foundation.layout.*
@@ -54,7 +58,7 @@ internal fun AccountDetail(
         // Saldo tercatat (besar)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = "Saldo tercatat",
+                text = stringResource(R.string.recorded_balance),
                 fontSize = 13.sp,
                 color = labelColor
             )
@@ -72,13 +76,13 @@ internal fun AccountDetail(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             AccountDetailInfoRow(
-                label = "Saldo awal",
+                label = stringResource(R.string.opening_balance),
                 value = money(a.opening),
                 labelColor = labelColor,
                 valueColor = contentColor
             )
             AccountDetailInfoRow(
-                label = "Waktu acuan",
+                label = stringResource(R.string.reference_time),
                 value = "$formattedDate · $formattedTime",
                 labelColor = labelColor,
                 valueColor = contentColor
@@ -105,7 +109,7 @@ internal fun AccountDetail(
                             .height(50.dp)
                     ) {
                         Text(
-                            text = "Lihat transaksi rekening",
+                            text = stringResource(R.string.account_entries),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -125,7 +129,7 @@ internal fun AccountDetail(
                             .height(50.dp)
                     ) {
                         Text(
-                            text = "Ubah nama rekening",
+                            text = stringResource(R.string.rename_account),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -145,7 +149,7 @@ internal fun AccountDetail(
                             .height(50.dp)
                     ) {
                         Text(
-                            text = "Koreksi saldo awal",
+                            text = stringResource(R.string.correct_opening),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.SemiBold
                         )
