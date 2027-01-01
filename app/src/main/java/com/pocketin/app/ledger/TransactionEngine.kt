@@ -1,13 +1,16 @@
 package com.pocketin.app.ledger
 
+import com.pocketin.app.core.domain.model.Account
+import com.pocketin.app.core.domain.model.CashFlow
+import com.pocketin.app.core.domain.model.Direction
+import com.pocketin.app.core.domain.model.Entry
+import com.pocketin.app.core.domain.model.EventTime
+import com.pocketin.app.core.domain.model.Inclusion
+import com.pocketin.app.core.domain.model.Projection
+
 import java.math.BigInteger
 import java.text.Normalizer
 import java.time.*
-
-data class CashFlow(val income: Long, val expense: Long) {
-    val net: Long get() = Math.subtractExact(income, expense)
-}
-data class Projection(val balances: Map<Long, Long>, val total: Long, val months: Map<YearMonth, CashFlow>)
 
 class TransactionEngine(private val clock: Clock) {
     fun formatRupiah(value: Long): String {

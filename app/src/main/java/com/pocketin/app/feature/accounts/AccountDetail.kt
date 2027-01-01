@@ -5,8 +5,8 @@ import androidx.compose.material3.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.pocketin.app.ledger.Account
-import com.pocketin.app.ui.components.label
+import com.pocketin.app.core.domain.model.Account
+import com.pocketin.app.core.ui.format.label
 import java.time.Instant
 import java.time.ZoneOffset
 import androidx.compose.foundation.BorderStroke

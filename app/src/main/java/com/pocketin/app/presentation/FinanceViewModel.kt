@@ -1,5 +1,12 @@
 package com.pocketin.app.presentation
 
+import com.pocketin.app.core.domain.model.Direction
+import com.pocketin.app.core.domain.model.Entry
+import com.pocketin.app.core.domain.model.EntryInput
+import com.pocketin.app.core.domain.model.EventTime
+import com.pocketin.app.core.domain.model.LedgerSnapshot
+import com.pocketin.app.core.domain.repository.LedgerRepository
+
 import kotlinx.coroutines.flow.Flow
 import android.database.sqlite.SQLiteConstraintException
 import androidx.compose.runtime.*
@@ -14,7 +21,7 @@ import java.time.*
 import java.util.UUID
 
 class FinanceViewModel(
-    private val repo: CoreFinanceLedger,
+    private val repo: LedgerRepository,
     val engine: TransactionEngine,
     val preferences: Flow<PreferencesState>,
 ) : ViewModel() {

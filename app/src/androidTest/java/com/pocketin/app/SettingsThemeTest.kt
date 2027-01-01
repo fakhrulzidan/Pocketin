@@ -7,7 +7,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.pocketin.app.ledger.FinanceApplication
 import com.pocketin.app.ledger.Theme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -18,7 +17,7 @@ class SettingsThemeTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 
     @Test fun lightPreferenceSurvivesRecreation() {
-        val preferences = (ui.activity.application as FinanceApplication).preferences
+        val preferences = (ui.activity.application as PocketinApplication).preferences
         val original = runBlocking { preferences.state.first().theme }
         try {
             runBlocking { preferences.setTheme(Theme.SYSTEM) }

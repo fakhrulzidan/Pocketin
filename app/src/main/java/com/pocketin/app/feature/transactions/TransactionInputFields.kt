@@ -20,8 +20,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.pocketin.app.ui.components.Glyph
-import com.pocketin.app.ui.components.label
+import com.pocketin.app.core.designsystem.icon.Glyph
+import com.pocketin.app.core.ui.format.label
 
 @Composable
 internal fun FormFieldLabel(text: String) {

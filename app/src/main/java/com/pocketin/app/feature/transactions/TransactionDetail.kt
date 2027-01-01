@@ -13,12 +13,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pocketin.app.R
-import com.pocketin.app.ledger.Direction
-import com.pocketin.app.ledger.Entry
-import com.pocketin.app.ledger.Inclusion
-import com.pocketin.app.ui.components.Glyph
-import com.pocketin.app.ui.components.label
-import com.pocketin.app.ui.components.localLabel
+import com.pocketin.app.core.domain.model.Direction
+import com.pocketin.app.core.domain.model.Entry
+import com.pocketin.app.core.domain.model.Inclusion
+import com.pocketin.app.core.designsystem.icon.Glyph
+import com.pocketin.app.core.ui.format.label
+import com.pocketin.app.core.ui.format.localLabel
 
 @Composable
 internal fun TransactionDetail(

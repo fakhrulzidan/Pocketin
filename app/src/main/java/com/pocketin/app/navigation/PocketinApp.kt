@@ -1,0 +1,253 @@
+package com.pocketin.app.navigation
+
+import android.app.Activity
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
+import androidx.navigation.compose.*
+import com.pocketin.app.R
+import com.pocketin.app.feature.accounts.AccountsScreen
+import com.pocketin.app.feature.history.HistoryScreen
+import com.pocketin.app.feature.home.HomeScreen
+import com.pocketin.app.feature.settings.SettingsScreen
+import com.pocketin.app.ledger.Theme
+import com.pocketin.app.presentation.FinanceViewModel
+import com.pocketin.app.presentation.Panel
+import com.pocketin.app.core.designsystem.icon.Glyph
+import com.pocketin.app.feature.settings.SettingsViewModel
+import com.pocketin.app.core.designsystem.theme.PocketinTheme
+import kotlinx.coroutines.delay
+import androidx.compose.ui.unit.LayoutDirection
+
+@Composable
+internal fun PocketinApp(model: FinanceViewModel, settings: SettingsViewModel) {
+    val data by model.snapshot.collectAsState()
+    val prefs by model.preferences.collectAsState(initial = null)
+    val dark = when (prefs?.theme) {
+        Theme.LIGHT -> false; Theme.DARK -> true; else -> isSystemInDarkTheme()
+    }
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as Activity).window
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.isAppearanceLightStatusBars = !dark
+            controller.isAppearanceLightNavigationBars = !dark
+        }
+    }
+
+    var showToast by remember { mutableStateOf(false) }
+
+    LaunchedEffect(model.message, model.savedEntry) {
+        if (model.message != null) {
+            showToast = true
+            delay(3000L)
+            showToast = false
+        } else {
+            showToast = false
+        }
+    }
+
+    PocketinTheme(dark) {
+        val ledger = data
+        if (ledger == null || prefs == null) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                if (model.error == null) CircularProgressIndicator() else TextButton(onClick = { model.refresh() }) {
+                    Text("Coba lagi")
+                }
+            }
+            return@PocketinTheme
+        }
+
+        val money: (Long) -> String =
+            { if (prefs!!.hidden) "••••" else model.engine.formatRupiah(it) }
+        val nav = rememberNavController()
+        val tab = nav.currentBackStackEntryAsState().value?.destination?.route ?: "Beranda"
+        val isSubPage = tab == "Pengaturan" || tab == "Kategori"
+
+        fun select(route: String) {
+            nav.navigate(route) { popUpTo("Beranda"); launchSingleTop = true }
+        }
+
+        Scaffold(
+            contentWindowInsets = WindowInsets.safeDrawing
+        ) { padding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(
+                        top = padding.calculateTopPadding(),
+                        start = padding.calculateStartPadding(LayoutDirection.Ltr),
+                        end = padding.calculateEndPadding(LayoutDirection.Ltr)
+                    )
+            ) {
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 16.dp)
+                ) {
+                    if (!isSubPage) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = tab,
+                                modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.headlineLarge
+                            )
+                            if (tab == "Beranda") {
+                                Surface(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(CircleShape)
+                                        .clickable(role = Role.Button) { nav.navigate("Pengaturan") },
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.surface,
+                                    contentColor = MaterialTheme.colorScheme.onSurface
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Box(
+                                            Modifier.size(18.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Glyph(R.drawable.saku_settings, "Pengaturan")
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    NavHost(nav, startDestination = "Beranda") {
+                        composable("Beranda") {
+                            HomeScreen(
+                                ledger,
+                                model.homeMonth,
+                                dark,
+                                prefs!!.hidden,
+                                money,
+                                onMonthChange = { model.homeMonth = it },
+                                onAccounts = { select("Rekening") },
+                                onHistory = { select("Riwayat") },
+                                onCreateAccount = { model.open(Panel.AccountForm(false)) },
+                                onAccount = { model.open(Panel.AccountDetail(it)) },
+                                onEntry = { model.open(Panel.Detail(it)) }
+                            )
+                        }
+                        composable("Rekening") {
+                            AccountsScreen(
+                                ledger,
+                                money,
+                                onCreateAccount = { model.open(Panel.AccountForm(false)) },
+                                onAccount = { model.open(Panel.AccountDetail(it)) }
+                            )
+                        }
+                        composable("Riwayat") {
+                            HistoryScreen(
+                                ledger,
+                                model.historyMonth,
+                                prefs!!.hidden,
+                                money,
+                                onMonthChange = { model.historyMonth = it },
+                                onEntry = { model.open(Panel.Detail(it)) }
+                            )
+                        }
+                        composable("Pengaturan") {
+                            val saveError by settings.themeSaveError.collectAsState()
+                            SettingsScreen(
+                                theme = prefs!!.theme,
+                                onSelectTheme = settings::selectTheme,
+                                saveError = saveError,
+                                onBack = { nav.popBackStack() },
+                                onOpenCategories = { /* nanti ke halaman Kategori */ }
+                            )
+                        }
+                    }
+                }
+
+                // Floating Toast/Banner notifikasi di atas
+                if (showToast && model.message != null) {
+                    val message = model.message!!
+                    Surface(
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(start = 16.dp, end = 16.dp, top = 12.dp)
+                            .fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (dark) Color(0xFF3A3555) else Color(0xFF292B76),
+                        contentColor = Color.White,
+                        shadowElevation = 10.dp,
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f))
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(
+                                start = 16.dp,
+                                end = 8.dp,
+                                top = 6.dp,
+                                bottom = 6.dp
+                            ),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = message,
+                                modifier = Modifier.weight(1f),
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = Color.White
+                            )
+                            model.savedEntry?.let { id ->
+                                TextButton(
+                                    onClick = {
+                                        showToast = false
+                                        model.open(Panel.Detail(id))
+                                    }
+                                ) {
+                                    Text(
+                                        text = "Lihat detail",
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (dark) Color(0xFFFBE5A1) else Color(0xFFF6B192)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Floating Navbar overlay hanya tampil di tab utama
+                if (!isSubPage) {
+                    Box(modifier = Modifier.align(Alignment.BottomCenter)) {
+                        BottomNavBar(
+                            selectedTab = tab,
+                            dark = dark,
+                            onSelectTab = ::select,
+                            onCatatClick = { model.editor() }
+                        )
+                    }
+                }
+            }
+        }
+        key(model.panel?.javaClass) { SheetHost(model, ledger, money) }
+    }
+}

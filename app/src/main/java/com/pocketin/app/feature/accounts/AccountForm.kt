@@ -34,10 +34,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.pocketin.app.R
-import com.pocketin.app.ledger.AccountKind
+import com.pocketin.app.core.domain.model.AccountKind
 import com.pocketin.app.presentation.Panel
-import com.pocketin.app.ui.components.Glyph
-import com.pocketin.app.ui.components.label
+import com.pocketin.app.core.designsystem.icon.Glyph
+import com.pocketin.app.core.ui.format.label
 
 @Composable
 internal fun AccountForm(

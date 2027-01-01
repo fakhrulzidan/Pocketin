@@ -21,7 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.pocketin.app.ui.components.label
+import com.pocketin.app.core.ui.format.label
 import java.time.LocalDate
 import java.time.YearMonth
 import java.util.Locale
