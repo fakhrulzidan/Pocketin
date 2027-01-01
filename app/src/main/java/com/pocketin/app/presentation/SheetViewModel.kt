@@ -1,0 +1,145 @@
+package com.pocketin.app.presentation
+
+import com.pocketin.app.feature.transactions.TransactionDraftEditor
+import com.pocketin.app.core.domain.ledger.TransactionEngine
+
+import com.pocketin.app.core.domain.model.Entry
+import com.pocketin.app.core.domain.model.EntryInput
+import com.pocketin.app.core.domain.repository.LedgerRepository
+
+import com.pocketin.app.core.domain.repository.LedgerConstraintException
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import java.time.*
+import java.util.UUID
+
+data class SheetUiState(
+    val panel: Panel? = null,
+    val dirty: Boolean = false,
+    val busy: Boolean = false,
+    val uncertain: Boolean = false,
+    val error: String? = null,
+    val message: String? = null,
+    val savedEntry: Long? = null,
+)
+
+class SheetViewModel(
+    private val repo: LedgerRepository,
+    engine: TransactionEngine,
+    private val ledger: LedgerViewModel,
+    scope: CoroutineScope? = null,
+) : ViewModel() {
+    private val workScope = scope ?: viewModelScope
+    private val transactionEditor = TransactionDraftEditor(engine)
+    private val state = MutableStateFlow(SheetUiState())
+    val uiState = state.asStateFlow()
+    private var initial: Panel? = null
+    private var action = UUID.randomUUID()
+    private val snapshot get() = ledger.uiState.value.snapshot
+
+    fun open(next: Panel?) {
+        if (state.value.busy || state.value.uncertain) return
+        initial = next
+        state.value = SheetUiState(panel = next)
+        action = UUID.randomUUID()
+    }
+
+    fun change(next: Panel) {
+        if (state.value.busy || state.value.uncertain) return
+        action = UUID.randomUUID()
+        state.value = state.value.copy(panel = next, dirty = next != initial, error = null)
+    }
+
+    fun editor(row: Entry? = null) {
+        val data = snapshot ?: return
+        if (data.accounts.isEmpty()) { open(Panel.AccountForm(true)); return }
+        open(transactionEditor.open(data, row))
+    }
+
+    fun requiresInclusion(draft: Panel.Editor) = transactionEditor.requiresInclusion(snapshot, draft)
+
+    fun changeTime(draft: Panel.Editor, local: LocalDateTime) {
+        change(transactionEditor.changeTime(snapshot, draft, local))
+    }
+
+    fun close() {
+        val id = (state.value.panel as? Panel.Editor)?.id
+        open(id?.let(Panel::Detail))
+    }
+
+    fun save() {
+        val draft = state.value.panel ?: return
+        if (state.value.uncertain) { checkResult(draft); return }
+        val token = action
+        mutate {
+            when (draft) {
+                is Panel.AccountForm -> {
+                    val kind = requireNotNull(draft.kind) { "Pilih jenis rekening" }
+                    require(draft.name.isNotBlank()) { "Isi nama rekening" }
+                    repo.createAccount(token, kind, draft.name, draft.opening, ZoneId.systemDefault())
+                }
+                is Panel.Editor -> {
+                    val input = EntryInput(requireNotNull(draft.account) { "Pilih rekening" },
+                        requireNotNull(draft.category) { "Pilih kategori" }, draft.direction, draft.amount,
+                        draft.note, draft.local, draft.zone, draft.inclusion)
+                    repo.saveEntry(token, draft.id, input)
+                }
+                is Panel.Detail -> repo.deleteEntry(token, draft.id)
+                else -> error("Aksi tidak tersedia")
+            }
+        }
+    }
+
+    private fun mutate(write: suspend () -> Long) {
+        if (state.value.busy || state.value.uncertain) return
+        state.value = state.value.copy(busy = true)
+        val draft = state.value.panel
+        workScope.launch {
+            try {
+                val id = write()
+                state.value = state.value.copy(uncertain = true)
+                finish(draft, id)
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                val message = when (e) {
+                    is LedgerConstraintException -> "Nama rekening sudah digunakan"
+                    is IllegalArgumentException -> e.message?.takeUnless { it.startsWith("Failed requirement") } ?: "Periksa isian"
+                    is ArithmeticException -> "Hasil saldo atau arus kas melampaui batas"
+                    else -> { state.value = state.value.copy(uncertain = true); "Periksa status simpan sebelum mencoba lagi." }
+                }
+                state.value = state.value.copy(error = message)
+            } finally { state.value = state.value.copy(busy = false) }
+        }
+    }
+
+    private fun checkResult(draft: Panel) {
+        if (state.value.busy) return
+        state.value = state.value.copy(busy = true)
+        workScope.launch {
+            try {
+                val result = repo.result(action)
+                if (result != null) finish(draft, result.resultId)
+                else state.value = state.value.copy(uncertain = false, error = "Perubahan belum tersimpan. Coba lagi.")
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                state.value = state.value.copy(error = "Status belum diketahui. Periksa kembali.")
+            } finally { state.value = state.value.copy(busy = false) }
+        }
+    }
+
+    private suspend fun finish(draft: Panel?, id: Long) {
+        val committed = repo.snapshot()
+        ledger.publishCommitted(committed)
+        state.value = state.value.copy(uncertain = false, busy = false)
+        open(null)
+        if (draft is Panel.AccountForm && draft.resumeEntry) open(transactionEditor.open(committed, null))
+        else if (draft is Panel.Editor) {
+            state.value = state.value.copy(message = "Transaksi tersimpan · " + draft.local.toLocalDate(), savedEntry = id)
+        } else state.value = state.value.copy(message = if (draft is Panel.Detail) "Transaksi dihapus" else "Rekening tersimpan")
+    }
+}

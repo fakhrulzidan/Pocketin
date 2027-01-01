@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.*
 import com.pocketin.app.R
 import com.pocketin.app.feature.accounts.AccountsScreen
@@ -31,7 +32,10 @@ import com.pocketin.app.feature.history.HistoryScreen
 import com.pocketin.app.feature.home.HomeScreen
 import com.pocketin.app.feature.settings.SettingsScreen
 import com.pocketin.app.core.domain.model.Theme
-import com.pocketin.app.presentation.FinanceViewModel
+import com.pocketin.app.presentation.LedgerViewModel
+import com.pocketin.app.presentation.SheetViewModel
+import com.pocketin.app.feature.home.HomeViewModel
+import com.pocketin.app.feature.history.HistoryViewModel
 import com.pocketin.app.presentation.Panel
 import com.pocketin.app.core.designsystem.icon.Glyph
 import com.pocketin.app.feature.settings.SettingsViewModel
@@ -40,9 +44,18 @@ import kotlinx.coroutines.delay
 import androidx.compose.ui.unit.LayoutDirection
 
 @Composable
-internal fun PocketinApp(model: FinanceViewModel, settings: SettingsViewModel) {
-    val data by model.snapshot.collectAsState()
-    val prefs by model.preferences.collectAsState(initial = null)
+internal fun PocketinApp(
+    model: LedgerViewModel,
+    sheets: SheetViewModel,
+    home: HomeViewModel,
+    history: HistoryViewModel,
+    settings: SettingsViewModel,
+) {
+    val ledgerState by model.uiState.collectAsStateWithLifecycle()
+    val sheetState by sheets.uiState.collectAsStateWithLifecycle()
+    val homeState by home.uiState.collectAsStateWithLifecycle()
+    val historyState by history.uiState.collectAsStateWithLifecycle()
+    val prefs by model.preferences.collectAsStateWithLifecycle(initialValue = null)
     val dark = when (prefs?.theme) {
         Theme.LIGHT -> false; Theme.DARK -> true; else -> isSystemInDarkTheme()
     }
@@ -58,8 +71,8 @@ internal fun PocketinApp(model: FinanceViewModel, settings: SettingsViewModel) {
 
     var showToast by remember { mutableStateOf(false) }
 
-    LaunchedEffect(model.message, model.savedEntry) {
-        if (model.message != null) {
+    LaunchedEffect(sheetState.message, sheetState.savedEntry) {
+        if (sheetState.message != null) {
             showToast = true
             delay(3000L)
             showToast = false
@@ -69,10 +82,10 @@ internal fun PocketinApp(model: FinanceViewModel, settings: SettingsViewModel) {
     }
 
     PocketinTheme(dark) {
-        val ledger = data
+        val ledger = ledgerState.snapshot
         if (ledger == null || prefs == null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                if (model.error == null) CircularProgressIndicator() else TextButton(onClick = { model.refresh() }) {
+                if (!ledgerState.readError) CircularProgressIndicator() else TextButton(onClick = { model.refresh() }) {
                     Text("Coba lagi")
                 }
             }
@@ -141,42 +154,45 @@ internal fun PocketinApp(model: FinanceViewModel, settings: SettingsViewModel) {
                         }
                     }
 
+                    if (ledgerState.readError) {
+                        TextButton(onClick = model::refresh) { Text("Coba lagi") }
+                    }
                     NavHost(nav, startDestination = "Beranda") {
                         composable("Beranda") {
                             HomeScreen(
                                 ledger,
-                                model.homeMonth,
+                                homeState.month,
                                 dark,
                                 prefs!!.hidden,
                                 money,
-                                onMonthChange = { model.homeMonth = it },
+                                onMonthChange = { home.selectMonth(it) },
                                 onAccounts = { select("Rekening") },
                                 onHistory = { select("Riwayat") },
-                                onCreateAccount = { model.open(Panel.AccountForm(false)) },
-                                onAccount = { model.open(Panel.AccountDetail(it)) },
-                                onEntry = { model.open(Panel.Detail(it)) }
+                                onCreateAccount = { sheets.open(Panel.AccountForm(false)) },
+                                onAccount = { sheets.open(Panel.AccountDetail(it)) },
+                                onEntry = { sheets.open(Panel.Detail(it)) }
                             )
                         }
                         composable("Rekening") {
                             AccountsScreen(
                                 ledger,
                                 money,
-                                onCreateAccount = { model.open(Panel.AccountForm(false)) },
-                                onAccount = { model.open(Panel.AccountDetail(it)) }
+                                onCreateAccount = { sheets.open(Panel.AccountForm(false)) },
+                                onAccount = { sheets.open(Panel.AccountDetail(it)) }
                             )
                         }
                         composable("Riwayat") {
                             HistoryScreen(
                                 ledger,
-                                model.historyMonth,
+                                historyState.month,
                                 prefs!!.hidden,
                                 money,
-                                onMonthChange = { model.historyMonth = it },
-                                onEntry = { model.open(Panel.Detail(it)) }
+                                onMonthChange = { history.selectMonth(it) },
+                                onEntry = { sheets.open(Panel.Detail(it)) }
                             )
                         }
                         composable("Pengaturan") {
-                            val saveError by settings.themeSaveError.collectAsState()
+                            val saveError by settings.themeSaveError.collectAsStateWithLifecycle()
                             SettingsScreen(
                                 theme = prefs!!.theme,
                                 onSelectTheme = settings::selectTheme,
@@ -189,8 +205,8 @@ internal fun PocketinApp(model: FinanceViewModel, settings: SettingsViewModel) {
                 }
 
                 // Floating Toast/Banner notifikasi di atas
-                if (showToast && model.message != null) {
-                    val message = model.message!!
+                if (showToast && sheetState.message != null) {
+                    val message = sheetState.message!!
                     Surface(
                         modifier = Modifier
                             .align(Alignment.TopCenter)
@@ -218,11 +234,11 @@ internal fun PocketinApp(model: FinanceViewModel, settings: SettingsViewModel) {
                                 fontWeight = FontWeight.Medium,
                                 color = Color.White
                             )
-                            model.savedEntry?.let { id ->
+                            sheetState.savedEntry?.let { id ->
                                 TextButton(
                                     onClick = {
                                         showToast = false
-                                        model.open(Panel.Detail(id))
+                                        sheets.open(Panel.Detail(id))
                                     }
                                 ) {
                                     Text(
@@ -244,12 +260,13 @@ internal fun PocketinApp(model: FinanceViewModel, settings: SettingsViewModel) {
                             selectedTab = tab,
                             dark = dark,
                             onSelectTab = ::select,
-                            onCatatClick = { model.editor() }
+                            onCatatClick = { sheets.editor() }
                         )
                     }
                 }
             }
         }
-        key(model.panel?.javaClass) { SheetHost(model, ledger, money) }
+        key(sheetState.panel?.javaClass) { SheetHost(sheetState, ledger, money, sheets::close, sheets::change, { sheets.editor(it) },
+            sheets::save, sheets::requiresInclusion, sheets::changeTime) }
     }
 }

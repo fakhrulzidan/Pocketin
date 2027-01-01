@@ -3,7 +3,7 @@ package com.pocketin.app
 import com.pocketin.app.core.domain.model.CashFlow
 import com.pocketin.app.core.domain.model.Inclusion
 
-import com.pocketin.app.presentation.FinanceViewModel
+import com.pocketin.app.presentation.SheetViewModel
 import com.pocketin.app.presentation.Panel
 import android.widget.DatePicker
 import android.view.View
@@ -161,10 +161,10 @@ class CoreFlowTest {
         val before = phase == "interruptBefore"
         val app = ui.activity.application as PocketinApplication
         val snapshot = data()
-        val model = androidx.lifecycle.ViewModelProvider(ui.activity)[FinanceViewModel::class.java]
+        val model = androidx.lifecycle.ViewModelProvider(ui.activity)[SheetViewModel::class.java]
         ui.runOnIdle {
             model.editor()
-            val draft = model.panel as Panel.Editor
+            val draft = model.uiState.value.panel as Panel.Editor
             model.change(draft.copy(account = snapshot.accounts.first().id,
                 category = snapshot.categories.single { it.name == "Makanan" }.id,
                 amount = "7000", note = "Uji batas commit", inclusion = Inclusion.NOT_INCLUDED))
