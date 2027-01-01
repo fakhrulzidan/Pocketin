@@ -1,5 +1,7 @@
 package com.pocketin.app.navigation
 
+import com.pocketin.app.core.ui.format.formatRupiah
+
 import android.app.Activity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -28,7 +30,7 @@ import com.pocketin.app.feature.accounts.AccountsScreen
 import com.pocketin.app.feature.history.HistoryScreen
 import com.pocketin.app.feature.home.HomeScreen
 import com.pocketin.app.feature.settings.SettingsScreen
-import com.pocketin.app.ledger.Theme
+import com.pocketin.app.core.domain.model.Theme
 import com.pocketin.app.presentation.FinanceViewModel
 import com.pocketin.app.presentation.Panel
 import com.pocketin.app.core.designsystem.icon.Glyph
@@ -78,7 +80,7 @@ internal fun PocketinApp(model: FinanceViewModel, settings: SettingsViewModel) {
         }
 
         val money: (Long) -> String =
-            { if (prefs!!.hidden) "••••" else model.engine.formatRupiah(it) }
+            { if (prefs!!.hidden) "••••" else formatRupiah(it) }
         val nav = rememberNavController()
         val tab = nav.currentBackStackEntryAsState().value?.destination?.route ?: "Beranda"
         val isSubPage = tab == "Pengaturan" || tab == "Kategori"

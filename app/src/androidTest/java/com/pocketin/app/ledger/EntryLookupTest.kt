@@ -4,6 +4,7 @@ import androidx.room.Room
 import androidx.test.platform.app.InstrumentationRegistry
 import com.pocketin.app.core.data.local.LedgerDatabase
 import com.pocketin.app.core.data.repository.RoomLedgerRepository
+import com.pocketin.app.core.domain.ledger.TransactionEngine
 import com.pocketin.app.core.domain.model.AccountKind
 import com.pocketin.app.core.domain.model.Direction
 import com.pocketin.app.core.domain.model.EntryInput

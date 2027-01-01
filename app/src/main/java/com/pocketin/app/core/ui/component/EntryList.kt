@@ -21,7 +21,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pocketin.app.R
-import com.pocketin.app.ledger.*
 
 @Composable
 internal fun Entries(

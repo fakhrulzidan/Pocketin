@@ -5,7 +5,6 @@ import com.pocketin.app.core.domain.model.Direction
 import com.pocketin.app.core.domain.model.Entry
 import com.pocketin.app.core.domain.model.Inclusion
 
-import com.pocketin.app.ledger.*
 import java.time.LocalTime
 
 internal fun Direction.label() = if (this == Direction.INCOME) "Pemasukan" else "Pengeluaran"

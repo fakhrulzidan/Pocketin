@@ -1,7 +1,7 @@
 package com.pocketin.app.core.domain.model
 
 import java.time.*
-import com.pocketin.app.ledger.nameKey
+import com.pocketin.app.core.domain.ledger.nameKey
 
 data class EntryInput(val accountId: Long, val categoryId: Long, val direction: Direction,
     val amount: String, val note: String, val local: LocalDateTime, val zone: ZoneId,

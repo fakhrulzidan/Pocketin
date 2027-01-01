@@ -1,5 +1,7 @@
 package com.pocketin.app.presentation
 
+import com.pocketin.app.core.domain.ledger.TransactionEngine
+
 import com.pocketin.app.core.domain.model.Direction
 import com.pocketin.app.core.domain.model.Entry
 import com.pocketin.app.core.domain.model.EntryInput
@@ -7,12 +9,12 @@ import com.pocketin.app.core.domain.model.EventTime
 import com.pocketin.app.core.domain.model.LedgerSnapshot
 import com.pocketin.app.core.domain.repository.LedgerRepository
 
+import com.pocketin.app.core.domain.model.UserPreferences
 import kotlinx.coroutines.flow.Flow
-import android.database.sqlite.SQLiteConstraintException
+import com.pocketin.app.core.domain.repository.LedgerConstraintException
 import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.pocketin.app.ledger.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,7 +25,7 @@ import java.util.UUID
 class FinanceViewModel(
     private val repo: LedgerRepository,
     val engine: TransactionEngine,
-    val preferences: Flow<PreferencesState>,
+    val preferences: Flow<UserPreferences>,
 ) : ViewModel() {
     private val current = MutableStateFlow<LedgerSnapshot?>(null)
     val snapshot = current.asStateFlow()
@@ -136,7 +138,7 @@ class FinanceViewModel(
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 error = when (e) {
-                    is SQLiteConstraintException -> "Nama rekening sudah digunakan"
+                    is LedgerConstraintException -> "Nama rekening sudah digunakan"
                     is IllegalArgumentException -> e.message?.takeUnless { it.startsWith("Failed requirement") } ?: "Periksa isian"
                     is ArithmeticException -> "Hasil saldo atau arus kas melampaui batas"
                     else -> { uncertain = true; "Periksa status simpan sebelum mencoba lagi." }
