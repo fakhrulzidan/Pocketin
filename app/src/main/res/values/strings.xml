@@ -43,6 +43,7 @@
     <string name="error_account_name">Isi nama rekening</string>
     <string name="error_amount_format">Masukkan rupiah utuh</string>
     <string name="error_amount_range">Nominal di luar batas</string>
+    <string name="error_draft_too_long">Isian terlalu panjang. Persingkat lalu coba lagi.</string>
     <string name="error_check_input">Periksa isian</string>
     <string name="error_check_save">Periksa status simpan sebelum mencoba lagi.</string>
     <string name="error_duplicate_account">Nama rekening sudah digunakan</string>

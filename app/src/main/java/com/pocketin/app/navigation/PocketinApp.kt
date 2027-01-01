@@ -33,16 +33,15 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.*
 import com.pocketin.app.R
+import com.pocketin.app.feature.accounts.AccountDraft
 import com.pocketin.app.feature.accounts.AccountsScreen
 import com.pocketin.app.feature.history.HistoryScreen
 import com.pocketin.app.feature.home.HomeScreen
 import com.pocketin.app.feature.settings.SettingsScreen
 import com.pocketin.app.core.domain.model.Theme
 import com.pocketin.app.presentation.LedgerViewModel
-import com.pocketin.app.presentation.SheetViewModel
 import com.pocketin.app.feature.home.HomeViewModel
 import com.pocketin.app.feature.history.HistoryViewModel
-import com.pocketin.app.presentation.Panel
 import com.pocketin.app.core.designsystem.icon.Glyph
 import com.pocketin.app.feature.settings.SettingsViewModel
 import com.pocketin.app.core.designsystem.theme.PocketinTheme
@@ -174,7 +173,7 @@ internal fun PocketinApp(
                                 onMonthChange = { home.selectMonth(it) },
                                 onAccounts = { select("Rekening") },
                                 onHistory = { select("Riwayat") },
-                                onCreateAccount = { sheets.open(Panel.AccountForm(false)) },
+                                onCreateAccount = { sheets.open(Panel.AccountForm(AccountDraft(resumeEntry = false))) },
                                 onAccount = { sheets.open(Panel.AccountDetail(it)) },
                                 onEntry = { sheets.open(Panel.Detail(it)) }
                             )
@@ -183,7 +182,7 @@ internal fun PocketinApp(
                             AccountsScreen(
                                 ledger,
                                 money,
-                                onCreateAccount = { sheets.open(Panel.AccountForm(false)) },
+                                onCreateAccount = { sheets.open(Panel.AccountForm(AccountDraft(resumeEntry = false))) },
                                 onAccount = { sheets.open(Panel.AccountDetail(it)) }
                             )
                         }
@@ -266,13 +265,13 @@ internal fun PocketinApp(
                             selectedTab = tab,
                             dark = dark,
                             onSelectTab = ::select,
-                            onCatatClick = { sheets.editor() }
+                            onCatatClick = { sheets.editor(ledger) }
                         )
                     }
                 }
             }
         }
-        key(sheetState.panel?.javaClass) { SheetHost(sheetState, ledger, money, sheets::close, sheets::change, { sheets.editor(it) },
-            sheets::save, sheets::requiresInclusion, sheets::changeTime) }
+        key(sheetState.panel?.javaClass) { SheetHost(sheetState, ledger, money, sheets::close, sheets::change, { sheets.editor(ledger, it) },
+            sheets::save, { sheets.requiresInclusion(ledger, it) }, { draft, time -> sheets.changeTime(ledger, draft, time) }) }
     }
 }

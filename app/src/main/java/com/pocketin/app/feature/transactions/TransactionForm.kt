@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.sp
 import com.pocketin.app.R
 import com.pocketin.app.core.domain.model.Inclusion
 import com.pocketin.app.core.domain.model.LedgerSnapshot
-import com.pocketin.app.presentation.Panel
 import com.pocketin.app.core.designsystem.icon.Glyph
 import com.pocketin.app.core.ui.format.label
 import java.time.LocalDateTime
@@ -25,9 +24,9 @@ import java.time.LocalDateTime
 @Composable
 internal fun TransactionForm(
     data: LedgerSnapshot,
-    draft: Panel.Editor,
+    draft: TransactionDraft,
     requiresInclusion: Boolean,
-    onChange: (Panel.Editor) -> Unit,
+    onChange: (TransactionDraft) -> Unit,
     onTimeChange: (LocalDateTime) -> Unit,
     money: (Long) -> String
 

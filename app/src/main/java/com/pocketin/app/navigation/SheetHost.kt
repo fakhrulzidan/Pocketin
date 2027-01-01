@@ -13,8 +13,6 @@ import com.pocketin.app.feature.transactions.TransactionDetail
 import com.pocketin.app.feature.transactions.TransactionForm
 import com.pocketin.app.core.domain.model.Entry
 import java.time.LocalDateTime
-import com.pocketin.app.presentation.SheetUiState
-import com.pocketin.app.presentation.Panel
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -95,7 +93,7 @@ internal fun SheetHost(
             ) {
                 val title = when (panel) {
                     is Panel.AccountForm -> stringResource(R.string.create_account)
-                    is Panel.Editor -> if (panel.id == null) stringResource(R.string.record_entry) else stringResource(R.string.edit_entry)
+                    is Panel.Editor -> if (panel.draft.id == null) stringResource(R.string.record_entry) else stringResource(R.string.edit_entry)
                     is Panel.Detail -> ledger.entries.firstOrNull { it.id == panel.id }
                         ?.let { it.note ?: it.categoryName } ?: stringResource(R.string.entry_detail)
 
@@ -128,12 +126,12 @@ internal fun SheetHost(
                 }
 
                 when (panel) {
-                    is Panel.AccountForm -> AccountForm(panel, onChange)
+                    is Panel.AccountForm -> AccountForm(panel.draft) { onChange(Panel.AccountForm(it)) }
                     is Panel.Editor -> TransactionForm(
                         ledger,
-                        panel,
+                        panel.draft,
                         requiresInclusion(panel),
-                        onChange = onChange,
+                        onChange = { onChange(Panel.Editor(it)) },
                         onTimeChange = { onTimeChange(panel, it) },
                         money = money
                     )

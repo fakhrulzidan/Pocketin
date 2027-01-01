@@ -3,8 +3,8 @@ package com.pocketin.app
 import com.pocketin.app.core.domain.model.CashFlow
 import com.pocketin.app.core.domain.model.Inclusion
 
-import com.pocketin.app.presentation.SheetViewModel
-import com.pocketin.app.presentation.Panel
+import com.pocketin.app.navigation.SheetViewModel
+import com.pocketin.app.navigation.Panel
 import android.widget.DatePicker
 import android.view.View
 import androidx.compose.ui.test.*
@@ -162,12 +162,13 @@ class CoreFlowTest {
         val app = ui.activity.application as PocketinApplication
         val snapshot = data()
         val model = androidx.lifecycle.ViewModelProvider(ui.activity)[SheetViewModel::class.java]
+        ui.runOnIdle { model.editor(snapshot) }
+        ui.waitUntil(5_000) { model.uiState.value.panel is Panel.Editor }
         ui.runOnIdle {
-            model.editor()
             val draft = model.uiState.value.panel as Panel.Editor
-            model.change(draft.copy(account = snapshot.accounts.first().id,
+            model.change(Panel.Editor(draft.draft.copy(account = snapshot.accounts.first().id,
                 category = snapshot.categories.single { it.name == "Makanan" }.id,
-                amount = "7000", note = "Uji batas commit", inclusion = Inclusion.NOT_INCLUDED))
+                amount = "7000", note = "Uji batas commit", inclusion = Inclusion.NOT_INCLUDED)))
         }
         val lock = if (before) android.database.sqlite.SQLiteDatabase.openDatabase(
             app.getDatabasePath("ledger.db").path, null, android.database.sqlite.SQLiteDatabase.OPEN_READWRITE
