@@ -139,7 +139,9 @@ class CoreFlowTest {
             click("Makan M2")
             click("Hapus transaksi"); click("Batal")
             ui.onNodeWithText("Pengeluaran · Rp80.000").assertExists()
-            click("Hapus transaksi"); click("Hapus")
+            click("Hapus transaksi")
+            waitFor(ui.activity.getString(R.string.delete_confirm))
+            ui.onNode(hasText(ui.activity.getString(R.string.delete_entry)) and hasClickAction()).performClick()
             waitFor("Transaksi dihapus")
             click("Beranda"); verifyTotal("Rp350.000")
         }

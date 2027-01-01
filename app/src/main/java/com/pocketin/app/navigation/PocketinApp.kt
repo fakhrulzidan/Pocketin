@@ -104,6 +104,9 @@ internal fun PocketinApp(
             { if (prefs!!.hidden) "••••" else formatRupiah(it) }
         val nav = rememberNavController()
         val tab = nav.currentBackStackEntryAsState().value?.destination?.route ?: "Beranda"
+        LaunchedEffect(tab, ledger.categories, sheetState.panel, sheetState.busy, sheetState.uncertain) {
+            if (tab != "Kategori") sheets.revalidateCategory(ledger)
+        }
         val isSubPage = tab == "Pengaturan" || tab == "Kategori"
 
         fun select(route: String) {
@@ -217,7 +220,7 @@ internal fun PocketinApp(
                             )
                         }
                         composable("Kategori") {
-                            CategoriesRoute(ledger, categories, null, onBack = { nav.popBackStack() })
+                            CategoriesRoute(ledger, categories, (sheetState.panel as? Panel.Editor)?.draft?.direction, onBack = { nav.popBackStack() })
                         }
                     }
                 }
@@ -284,9 +287,9 @@ internal fun PocketinApp(
                 }
             }
         }
-        key(sheetState.panel?.javaClass, (sheetState.panel as? Panel.AccountForm)?.draft?.edit) { SheetHost(sheetState, ledger, money, prefs!!.hidden,
+        if (tab != "Kategori") key(sheetState.panel?.javaClass, (sheetState.panel as? Panel.AccountForm)?.draft?.edit) { SheetHost(sheetState, ledger, money, prefs!!.hidden,
             { id -> sheets.close(); history.showAccount(id); select("Riwayat") },
-            { sheets.open(Panel.AccountForm(it)) }, sheets::close, sheets::change, { sheets.editor(ledger, it) },
+            { sheets.open(Panel.AccountForm(it)) }, { nav.navigate("Kategori") { launchSingleTop = true } }, sheets::close, sheets::change, { sheets.editor(ledger, it) },
             sheets::save, { sheets.requiresInclusion(ledger, it) }, { draft, time -> sheets.changeTime(ledger, draft, time) }) }
     }
 }

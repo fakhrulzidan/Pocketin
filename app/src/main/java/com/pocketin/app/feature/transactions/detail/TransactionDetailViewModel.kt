@@ -1,4 +1,4 @@
-package com.pocketin.app.feature.transactions
+package com.pocketin.app.feature.transactions.detail
 
 import androidx.lifecycle.SavedStateHandle
 import com.pocketin.app.core.domain.repository.LedgerReader
@@ -18,5 +18,6 @@ class TransactionDetailViewModel(
     lookup: OperationLookup,
     scope: CoroutineScope? = null,
 ) : FormSubmitViewModel<DeleteDraft>(handle, reader, lookup, scope) {
-    override suspend fun write(action: UUID, draft: DeleteDraft) = transactions.deleteEntry(action, draft.id)
+    override suspend fun write(action: UUID, draft: DeleteDraft) =
+        transactions.deleteEntry(action, draft.id)
 }

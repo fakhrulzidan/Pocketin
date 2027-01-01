@@ -1,15 +1,14 @@
-package com.pocketin.app.feature.transactions
+package com.pocketin.app.feature.transactions.form
 
 import androidx.compose.ui.res.stringResource
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.pocketin.app.R
-import com.pocketin.app.core.ui.format.label
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -18,6 +17,7 @@ import java.time.format.DateTimeFormatter
 internal fun TransactionDateTimeFields(
     time: LocalDateTime, textColor: Color, dividerColor: Color, iconColor: Color,
     onTimeChange: (LocalDateTime) -> Unit,
+    error: Int? = null,
 ) {
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
@@ -44,12 +44,14 @@ internal fun TransactionDateTimeFields(
             value = timeText,
             trailingIconRes = R.drawable.saku_clock,
             textColor = textColor,
-            dividerColor = dividerColor,
+            dividerColor = if (error != null) MaterialTheme.colorScheme.error else dividerColor,
             iconColor = iconColor,
             modifier = Modifier.weight(1f),
             onClick = { showTimePicker = true }
         )
     }
+
+    TransactionFieldError(error)
 
     if (showDatePicker) {
         DatePickerBottomSheet(

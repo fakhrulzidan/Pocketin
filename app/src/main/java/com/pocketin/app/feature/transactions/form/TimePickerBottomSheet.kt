@@ -1,4 +1,6 @@
-package com.pocketin.app.feature.transactions
+package com.pocketin.app.feature.transactions.form
+
+import com.pocketin.app.core.designsystem.component.BottomSheetBase
 
 import com.pocketin.app.R
 
@@ -40,13 +42,11 @@ internal fun TimePickerBottomSheet(
     val onPrimaryColor = MaterialTheme.colorScheme.onPrimary
     val highlightBg = contentColor.copy(alpha = 0.12f)
 
-    ModalBottomSheet(
+    BottomSheetBase(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         containerColor = containerColor,
         contentColor = contentColor,
-        dragHandle = null
     ) {
         Column(
             modifier = Modifier
