@@ -10,6 +10,8 @@ internal interface LedgerDao {
     @Query("SELECT * FROM Entry ORDER BY epochMinute DESC, id DESC") suspend fun entries(): List<EntryEntity>
     @Query("SELECT * FROM Entry WHERE id = :id") suspend fun entry(id: Long): EntryEntity?
     @Query("SELECT * FROM Operation WHERE uuid = :uuid") suspend fun result(uuid: String): OperationEntity?
+    @Query("SELECT EXISTS(SELECT 1 FROM Entry WHERE categoryId = :id)")
+    suspend fun categoryInUse(id: Long): Boolean
     @Insert suspend fun add(value: AccountEntity): Long
     @Insert suspend fun add(value: CategoryEntity): Long
     @Insert suspend fun add(value: EntryEntity): Long

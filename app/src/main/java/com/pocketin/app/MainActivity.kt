@@ -10,6 +10,7 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.key
 import com.pocketin.app.feature.settings.SettingsViewModel
 import com.pocketin.app.feature.accounts.AccountFormViewModel
+import com.pocketin.app.feature.categories.CategoryViewModel
 import com.pocketin.app.navigation.PocketinApp
 import com.pocketin.app.presentation.LedgerViewModel
 import com.pocketin.app.navigation.SheetViewModel
@@ -63,9 +64,16 @@ class MainActivity : ComponentActivity() {
         viewModelFactory { initializer { SettingsViewModel(app.preferences) } }
     }
 
+    private val categories by viewModels<CategoryViewModel> {
+        val app = application as PocketinApplication
+        viewModelFactory {
+            initializer { CategoryViewModel(createSavedStateHandle(), app.ledger, app.ledger, app.ledger) }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { key(ledger.session) { PocketinApp(ledger, sheets, home, history, settings) } }
+        setContent { key(ledger.session) { PocketinApp(ledger, sheets, home, history, settings, categories) } }
     }
 }

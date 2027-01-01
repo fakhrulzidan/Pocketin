@@ -35,6 +35,8 @@ import androidx.navigation.compose.*
 import com.pocketin.app.R
 import com.pocketin.app.feature.accounts.AccountDraft
 import com.pocketin.app.feature.accounts.AccountsScreen
+import com.pocketin.app.feature.categories.CategoriesRoute
+import com.pocketin.app.feature.categories.CategoryViewModel
 import com.pocketin.app.feature.history.HistoryScreen
 import com.pocketin.app.feature.home.HomeScreen
 import com.pocketin.app.feature.settings.SettingsScreen
@@ -55,6 +57,7 @@ internal fun PocketinApp(
     home: HomeViewModel,
     history: HistoryViewModel,
     settings: SettingsViewModel,
+    categories: CategoryViewModel,
 ) {
     val ledgerState by model.uiState.collectAsStateWithLifecycle()
     val sheetState by sheets.uiState.collectAsStateWithLifecycle()
@@ -210,8 +213,11 @@ internal fun PocketinApp(
                                 onSelectTheme = settings::selectTheme,
                                 saveError = saveError,
                                 onBack = { nav.popBackStack() },
-                                onOpenCategories = { /* nanti ke halaman Kategori */ }
+                                onOpenCategories = { nav.navigate("Kategori") { launchSingleTop = true } }
                             )
+                        }
+                        composable("Kategori") {
+                            CategoriesRoute(ledger, categories, null, onBack = { nav.popBackStack() })
                         }
                     }
                 }
