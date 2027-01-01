@@ -1,5 +1,7 @@
 package com.pocketin.app.feature.home
 
+import com.pocketin.app.core.designsystem.component.MonthSwitcherRow
+
 import com.pocketin.app.core.designsystem.theme.SakuColors
 
 import com.pocketin.app.R
@@ -142,7 +144,7 @@ internal fun HomeScreen(
                         backgroundColor = if (dark) SakuColors.ExpenseDarkTile else SakuColors.ExpenseLightTile,
                         borderColor = if (dark) Color.White.copy(alpha = 0.06f) else Color.Transparent,
                         labelColor = if (dark) SakuColors.ExpenseDarkLabel else SakuColors.ExpenseLightLabel,
-                        valueColor = if (dark) SakuColors.ExpenseRowInk else SakuColors.ExpenseInk
+                        valueColor = if (dark) SakuColors.ExpenseDarkRowInk else SakuColors.ExpenseInk
                     )
                 }
 

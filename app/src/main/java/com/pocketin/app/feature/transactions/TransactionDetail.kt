@@ -1,6 +1,6 @@
 package com.pocketin.app.feature.transactions
 
-import com.pocketin.app.core.designsystem.theme.SakuColors
+import com.pocketin.app.core.designsystem.theme.expenseRowInk
 
 import androidx.compose.ui.res.stringResource
 
@@ -36,7 +36,7 @@ internal fun TransactionDetail(
     val labelColor = contentColor.copy(alpha = 0.72f)
     val primaryColor = MaterialTheme.colorScheme.primary
     val onPrimaryColor = MaterialTheme.colorScheme.onPrimary
-    val deleteTextColor = SakuColors.ExpenseRowInk
+    val deleteTextColor = MaterialTheme.colorScheme.expenseRowInk
     val deleteBorderColor = contentColor.copy(alpha = 0.35f)
 
     val isIncome = row.direction == Direction.INCOME
