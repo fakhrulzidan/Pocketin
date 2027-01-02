@@ -65,8 +65,13 @@ internal fun PocketinApp(
         val preferences = prefs
         if (ledger == null || preferences == null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                if (!ledgerState.readError) CircularProgressIndicator() else TextButton(onClick = { model.refresh() }) {
-                    Text(stringResource(R.string.retry))
+                if (!ledgerState.readError) {
+                    CircularProgressIndicator()
+                } else {
+                    Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(stringResource(R.string.ledger_update_error))
+                        TextButton(onClick = model::refresh) { Text(stringResource(R.string.retry)) }
+                    }
                 }
             }
             return@PocketinTheme

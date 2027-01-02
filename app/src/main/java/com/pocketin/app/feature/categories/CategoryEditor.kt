@@ -35,6 +35,7 @@ internal fun CategoryEditor(
     state: FormSubmitState<CategoryDraft>,
     used: Boolean,
     storedName: String?,
+    isSystem: Boolean,
     onChange: (CategoryDraft) -> Unit,
     onClose: () -> Unit,
     onSave: () -> Unit,
@@ -44,7 +45,7 @@ internal fun CategoryEditor(
     var discard by remember { mutableStateOf(false) }
     var delete by remember { mutableStateOf(false) }
     val latest by rememberUpdatedState(state)
-    val showingDelete by rememberUpdatedState(delete && storedName != null && !used)
+    val showingDelete by rememberUpdatedState(delete && storedName != null && !used && !isSystem)
     fun dismiss() {
         if (latest.busy || latest.uncertain || discard) return
         if (showingDelete) delete = false
@@ -120,7 +121,7 @@ internal fun CategoryEditor(
                 OutlinedTextField(
                     value = draft.name,
                     onValueChange = { onChange(draft.copy(name = it)) },
-                    enabled = editable,
+                    enabled = editable && !isSystem,
                     singleLine = true,
                     isError = nameError,
                     textStyle = MaterialTheme.typography.bodyMedium,
@@ -205,9 +206,9 @@ internal fun CategoryEditor(
                     ), fontWeight = FontWeight.Bold
                 )
             }
-            if (draft.id != null && used) {
+            if (isSystem || (draft.id != null && used)) {
                 Text(
-                    stringResource(R.string.category_in_use),
+                    stringResource(if (isSystem) R.string.category_system else R.string.category_in_use),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant
                 )

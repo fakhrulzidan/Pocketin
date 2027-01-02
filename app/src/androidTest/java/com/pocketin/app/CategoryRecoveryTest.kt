@@ -36,13 +36,13 @@ class CategoryRecoveryTest {
             val snapshot = runBlocking {
                 val repo = app.ledger
                 repo.createAccount(UUID.randomUUID(), AccountKind.CASH, "Tunai Uji", "100000", ZoneId.systemDefault())
-                repo.snapshot().categories.filter { it.direction == Direction.EXPENSE }.forEach {
+                repo.snapshot().categories.filter { it.direction == Direction.INCOME }.forEach {
                     repo.deleteCategory(UUID.randomUUID(), it.id)
                 }
                 repo.snapshot()
             }
             val sheets = render(app)
-            ui.runOnIdle { sheets.editor(snapshot) }
+            ui.runOnIdle { sheets.editor(snapshot, initialDirection = Direction.INCOME) }
             ui.waitUntil(15000) { sheets.uiState.value.panel is Panel.Editor }
             ui.runOnIdle {
                 val panel = sheets.uiState.value.panel as Panel.Editor

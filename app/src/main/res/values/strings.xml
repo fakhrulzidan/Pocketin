@@ -103,6 +103,8 @@
     <string name="reference_time">Waktu acuan</string>
     <string name="rename_account">Ubah nama rekening</string>
     <string name="retry">Coba lagi</string>
+    <string name="ledger_update_error">Data belum bisa diperbarui. Datamu tidak diubah, jangan hapus data aplikasi.</string>
+    <string name="category_system">Kategori sistem. Tidak bisa diganti nama atau dihapus.</string>
     <string name="save">Simpan</string>
     <string name="save_time">Simpan jam</string>
     <string name="saving">Menyimpan…</string>
