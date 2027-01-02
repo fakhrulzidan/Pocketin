@@ -157,7 +157,7 @@ class LedgerRepositoryTest {
             var repo = RoomLedgerRepository(db, engine)
             val account = repo.createAccount(UUID.randomUUID(), AccountKind.CASH, "Dompet", "100000", zone)
             val before = repo.snapshot()
-            assertEquals(7, before.categories.size)
+            assertEquals(8, before.categories.size)
             val food = before.categories.single { it.name == "Makanan" }
             val input = EntryInput(account, food.id, Direction.EXPENSE, "50000", "", now, zone, Inclusion.NOT_INCLUDED)
             val action = UUID.randomUUID()

@@ -98,10 +98,12 @@ internal fun CategoriesRoute(
             scope.launch { snackbar.showSnackbar(if (draft.deleting) deletedMessage else savedMessage) }
         }
     }
+    val storedCategory = ledger.categories.firstOrNull { it.id == state.draft?.id }
     CategoryEditor(
         state = state,
         used = ledger.entries.any { it.categoryId == state.draft?.id },
-        storedName = ledger.categories.firstOrNull { it.id == state.draft?.id }?.name,
+        storedName = storedCategory?.name,
+        isSystem = storedCategory?.isSystem == true,
         onChange = model::change,
         onClose = model::close,
         onSave = ::save,

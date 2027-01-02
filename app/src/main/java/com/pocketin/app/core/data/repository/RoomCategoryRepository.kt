@@ -20,17 +20,22 @@ internal class RoomCategoryRepository(db: LedgerDatabase, private val engine: Tr
         commit.run(action, if (id == null) "createCategory" else "editCategory") {
             val name = engine.label(rawName, 60, true)
             require(icon.isNotBlank())
-            val category = Category(id ?: 0, direction, name, nameKey(name), icon)
-            if (id == null) dao.add(category.toEntity()) else {
-                require(dao.categories().map { it.toDomain() }.single { it.id == id }.direction == direction)
-                dao.update(category.toEntity())
+            if (id == null) {
+                dao.add(Category(0, direction, name, nameKey(name), icon).toEntity())
+            } else {
+                val old = dao.categories().single { it.id == id }
+                require(old.direction == direction)
+                require(!old.isSystem || name == old.name)
+                dao.update(old.copy(name = name, nameKey = nameKey(name), icon = icon))
                 id
             }
         }
 
     override suspend fun deleteCategory(action: UUID, id: Long) = commit.run(action, "deleteCategory") {
+        val category = dao.categories().single { it.id == id }
+        require(!category.isSystem)
         if (dao.categoryInUse(id)) throw CategoryInUseException()
-        dao.delete(dao.categories().map { it.toDomain() }.single { it.id == id }.toEntity())
+        dao.delete(category)
         id
     }
 

@@ -28,7 +28,7 @@ class CategoryEditorBackTest {
         ui.setContent {
             PocketinTheme(false) {
                 CategoryEditor(
-                    state, used = false, storedName = original.name,
+                    state, used = false, storedName = original.name, isSystem = false,
                     onChange = { state = FormSubmitState(it, dirty = it != original) },
                     onClose = { state = FormSubmitState() }, onSave = {}, onDelete = { deleted++ },
                 )

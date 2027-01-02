@@ -30,7 +30,8 @@ internal class RoomTransactionRepository(db: LedgerDatabase, private val engine:
             val row = Entry(id ?: 0, account.id, category.id, input.direction, engine.amount(input.amount),
                 engine.label(input.note, 250, false).ifEmpty { null }, engine.inclusion(time, account.reference, input.inclusion),
                 time, old?.takeIf { it.accountId == account.id }?.accountName ?: account.name,
-                sameCategory?.categoryName ?: category.name, sameCategory?.categoryIcon ?: category.icon)
+                sameCategory?.categoryName ?: category.name, sameCategory?.categoryIcon ?: category.icon,
+                adminFee = old?.adminFee ?: 0)
             if (id == null) dao.add(row.toEntity()) else {
                 dao.update(row.toEntity())
                 id
